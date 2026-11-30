@@ -1,7 +1,8 @@
 #pragma once
 #include "Assets/Assets.hpp"
 #include "Core/Prim.hpp"
-#include "vfspp/VFS.h"
+#include "vfspp/VirtualFileSystem.hpp"
+#include "vfspp/NativeFileSystem.hpp"
 
 namespace axm
 {

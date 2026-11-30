@@ -3,28 +3,63 @@
 #undef MI_DEBUG
 #include "mimalloc.h"
 
-#define AXM_OVERRIDE_GLOBAL_NEW(ENABLE_TRACE)                                                                          \
-	void* __cdecl operator new[](                                                                                      \
-	        size_t size, const char* name, int flags, unsigned debugFlags, const char* file, int line)                 \
-	{                                                                                                                  \
-		if (ENABLE_TRACE)                                                                                              \
-		{                                                                                                              \
-			AXM_STACK_TRACE();                                                                                         \
-		}                                                                                                              \
-		AXM_ASSERT_NOT_REACHED();                                                                                      \
-		return mi_malloc(size);                                                                                        \
-	}                                                                                                                  \
-                                                                                                                       \
-	void* __cdecl operator new[](                                                                                      \
-	        size_t size, unsigned __int64, unsigned __int64, char const*, int, unsigned int, char const*, int)         \
-	{                                                                                                                  \
-		if (ENABLE_TRACE)                                                                                              \
-		{                                                                                                              \
-			AXM_STACK_TRACE();                                                                                         \
-		}                                                                                                              \
-		AXM_ASSERT_NOT_REACHED();                                                                                      \
-		return mi_malloc(size);                                                                                        \
-	}
+#define AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_TRACING)\
+\
+void* operator new (std::size_t count) {\
+	if (ENABLE_MEMORY_TRACING)\
+	{\
+		AXM_STACK_TRACE();\
+	}\
+	AXM_ASSERT_NOT_REACHED();\
+	return mi_malloc(count);\
+}\
+\
+void* operator new (std::size_t count, const std::nothrow_t& tag) {\
+	if (ENABLE_MEMORY_TRACING)\
+	{\
+		AXM_STACK_TRACE();\
+	}\
+	AXM_ASSERT_NOT_REACHED();\
+	return mi_malloc(count);\
+}\
+\
+void* operator new[]( std::size_t count )\
+{\
+	return operator new(count);\
+}\
+\
+void* operator new[]( std::size_t count, const std::nothrow_t& tag )\
+{\
+	return operator new(count, tag);\
+}\
+\
+void* operator new (std::size_t count, std::align_val_t al) {\
+	if (ENABLE_MEMORY_TRACING)\
+	{\
+		AXM_STACK_TRACE();\
+	}\
+	AXM_ASSERT_NOT_REACHED();\
+	return mi_malloc_aligned(count, static_cast<size_t>(al));\
+}\
+\
+void* operator new (std::size_t count, std::align_val_t al, const std::nothrow_t& tag) {\
+	if (ENABLE_MEMORY_TRACING)\
+	{\
+		AXM_STACK_TRACE();\
+	}\
+	AXM_ASSERT_NOT_REACHED();\
+	return mi_malloc_aligned(count, static_cast<size_t>(al));\
+}\
+\
+void* operator new[]( std::size_t count, std::align_val_t al )\
+{\
+	return operator new(count, al);\
+}\
+\
+void* operator new[]( std::size_t count, std::align_val_t al, const std::nothrow_t& tag)\
+{\
+	return operator new(count, al);\
+}
 
 #define AXM_NEW(Type, ...) new (mi_malloc(sizeof(Type))) Type(__VA_ARGS__)
 #define AXM_DELETE(Type, Obj)                                                                                          \

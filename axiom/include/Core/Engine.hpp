@@ -7,7 +7,8 @@
 #include "ECS/ECS.hpp"
 #include "Render/Renderer.hpp"
 #include "SDL3/SDL.h"
-#include "vfspp/VFS.h"
+#include "vfspp/VirtualFileSystem.hpp"
+#include "vfspp/NativeFileSystem.hpp"
 namespace axm
 {
 struct AxiomEngine

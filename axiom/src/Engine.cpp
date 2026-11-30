@@ -13,7 +13,8 @@
 #include "SDL3/SDL.h"
 #include "VkSDL.h"
 #include "nanovg.h"
-#include "vfspp/VFS.h"
+#include "vfspp/VirtualFileSystem.hpp"
+#include "vfspp/NativeFileSystem.hpp"
 #include "vku/Init.h"
 #include "vku/Texture.h"
 

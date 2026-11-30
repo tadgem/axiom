@@ -26,7 +26,7 @@ namespace profiler
 	{
 		f64 m_MeanDuration;
 		f64 m_ThisFrameDuration;
-		f64 m_MinDuration = DBL_MAX;
+		f64 m_MinDuration = F64_MAX;
 		f64 m_MaxDuration;
 	};
 

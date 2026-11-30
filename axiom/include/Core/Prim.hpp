@@ -1,6 +1,6 @@
 #pragma once
 #include <cstdint>
-
+#include <cmath>
 #include "Decorators.hpp"
 #include "half.hpp"
 
@@ -21,5 +21,9 @@ using str_hash = u64;
 using f16      = half_float::half;
 using f32      = float;
 using f64      = double;
+
+static constexpr f16 F16_MAX = std::numeric_limits<f16>::max();
+static constexpr f32 F32_MAX = std::numeric_limits<f32>::max();
+static constexpr f64 F64_MAX = std::numeric_limits<f64>::max();
 
 #define CAST(_var, _type) static_cast<_type>(_var)

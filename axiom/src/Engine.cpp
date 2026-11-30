@@ -64,7 +64,7 @@ axm::AxiomEngine axm::AxiomEngine::Init()
 	ImFontConfig cfg;
 	cfg.FontDataOwnedByAtlas   = false;
 	ImGui::GetIO().FontDefault = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(
-	        &archivo_regular_ttf[0], _countof(archivo_regular_ttf), 14.0f, &cfg);
+	        &archivo_regular_ttf[0], archivo_regular_ttf_size, 14.0f, &cfg);
 	ImGui_ImplVulkan_CreateFontsTexture();
 
 	engine.m_OK      = true;

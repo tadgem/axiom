@@ -1,5 +1,5 @@
 
-#include "axiom.hpp"
+#include "Axiom.hpp"
 
 AXM_OVERRIDE_GLOBAL_NEW(false)
 

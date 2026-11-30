@@ -27,13 +27,13 @@
 #define AXM_FLUSH_LOG_EVERY_TIME()
 #endif
 #define AXM_LOG(fmt, ...)                                                                                              \
-	std::println("Axiom : " fmt, __VA_ARGS__);                                                                         \
+	std::println("Axiom : " fmt __VA_OPT__(,) __VA_ARGS__);                                                                         \
 	AXM_FLUSH_LOG_EVERY_TIME();
 #define AXM_LOG_INFO(fmt, ...)                                                                                         \
-	std::println("Axiom : INFO : " fmt, __VA_ARGS__);                                                                  \
+	std::println("Axiom : INFO : " fmt __VA_OPT__(,) __VA_ARGS__ );                                                                  \
 	AXM_FLUSH_LOG_EVERY_TIME();
 #define AXM_LOG_ERROR(fmt, ...)                                                                                        \
-	std::println("Axiom : ERROR : " fmt, __VA_ARGS__);                                                                 \
+	std::println("Axiom : ERROR : " fmt __VA_OPT__(,) __VA_ARGS__ );                                                                 \
 	AXM_FLUSH_LOG_EVERY_TIME();
 #else
 #define AXM_LOG(fmt, ...)

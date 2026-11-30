@@ -109,8 +109,7 @@ public:
 		return static_cast<AssetT<AssetDataType, AssetTypeEnum>*>(m_AssetDataPtr);
 	}
 };
-
-}  // namespace axm
+}
 
 /// <summary>
 /// Allow AssetHandle to be used as a key in unordered_map

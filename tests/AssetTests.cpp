@@ -20,7 +20,7 @@ public:
 	void UnloadAsset(Asset* asset) const override
 	{
 		auto* b = dynamic_cast<TestBinaryAsset*>(asset);
-		AXM_DELETE(b);
+		AXM_DELETE(TestBinaryAsset, b);
 	}
 	void ProcessAssetTransient(AssetTransient* data) const override {}
 	~TestAssetFactory() override = default;

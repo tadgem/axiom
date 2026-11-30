@@ -11,8 +11,9 @@
 #include "vfspp/NativeFileSystem.hpp"
 namespace axm
 {
-struct AxiomEngine
+class AxiomEngine
 {
+public:
 	bool                             m_OK      = false;
 	bool                             m_Running = true;
 	Timer                            m_FrameTimer;

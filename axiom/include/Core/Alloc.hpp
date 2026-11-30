@@ -59,7 +59,19 @@ void* operator new[]( std::size_t count, std::align_val_t al )\
 void* operator new[]( std::size_t count, std::align_val_t al, const std::nothrow_t& tag) noexcept\
 {\
 	return operator new(count, al);\
-}
+}\
+void operator delete(void* p) noexcept { mi_free(p); } \
+void operator delete[](void* p) noexcept { mi_free(p); } \
+void operator delete(void* p, const std::nothrow_t&) noexcept { mi_free(p); } \
+void operator delete[](void* p, const std::nothrow_t&) noexcept { mi_free(p); } \
+void operator delete(void* p, std::size_t n) noexcept { mi_free_size(p, n); } \
+void operator delete[](void* p, std::size_t n) noexcept { mi_free_size(p, n); } \
+void operator delete(void* p, std::align_val_t al) noexcept { mi_free_aligned(p, static_cast<size_t>(al)); } \
+void operator delete[](void* p, std::align_val_t al) noexcept { mi_free_aligned(p, static_cast<size_t>(al)); } \
+void operator delete(void* p, std::size_t n, std::align_val_t al) noexcept { mi_free_size_aligned(p, n, static_cast<size_t>(al)); } \
+void operator delete[](void* p, std::size_t n, std::align_val_t al) noexcept { mi_free_size_aligned(p, n, static_cast<size_t>(al)); } \
+void operator delete(void* p, std::align_val_t al, const std::nothrow_t&) noexcept { mi_free_aligned(p, static_cast<size_t>(al)); } \
+void operator delete[](void* p, std::align_val_t al, const std::nothrow_t&) noexcept { mi_free_aligned(p, static_cast<size_t>(al)); }
 
 #define AXM_NEW(Type, ...) new (mi_malloc(sizeof(Type))) Type(__VA_ARGS__)
 #define AXM_DELETE(Type, Obj)                                                                                          \

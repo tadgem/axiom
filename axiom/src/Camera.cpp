@@ -1,20 +1,23 @@
 #include "Render/Camera.hpp"
-
+#include "Core/Profile.hpp"
 #include "Core/Utils.hpp"
 using namespace axm;
 
 aml::Mat44 axm::Camera::GetViewProjectionMatrix() const
 {
+	PROFILE_SCOPE()
 	return GetProjectionMatrix() * GetViewMatrix();
 }
 
 aml::Mat44 axm::Camera::GetViewProjectionMatrixGL() const
 {
+	PROFILE_SCOPE()
 	return GetProjectionMatrixGL() * GetViewMatrix();
 }
 
 aml::Mat44 axm::Camera::GetProjectionMatrixGL() const
 {
+	PROFILE_SCOPE()
 	const auto aspect = m_ViewportDimensions.x / m_ViewportDimensions.y;
 	// Raw Y-up / OpenGL-convention projection for editor tools.
 	return aml::Mat44::sPerspective(aml::DegreesToRadians(m_FOV), aspect, m_NearPlane, m_FarPlane);
@@ -22,6 +25,7 @@ aml::Mat44 axm::Camera::GetProjectionMatrixGL() const
 
 aml::Mat44 axm::Camera::GetProjectionMatrix() const
 {
+	PROFILE_SCOPE()
 	// Jolt's sPerspective already maps depth to Vulkan's [0, 1] range, but it
 	// is Y-up (OpenGL convention). Vulkan clip space is Y-down, so flip the Y
 	// axis. Without this the scene renders upside down.
@@ -37,6 +41,7 @@ aml::Mat44 axm::Camera::GetProjectionMatrix() const
 
 aml::Mat44 axm::Camera::GetViewMatrix() const
 {
+	PROFILE_SCOPE()
 	static const aml::Vec3 IDENTITY_SCALE = {1.0f, 1.0f, 1.0f};
 	return Utils::CreateViewMatrix(m_Transform.m_Position, m_Transform.m_Euler);
 }
@@ -44,6 +49,7 @@ axm::FlyCamController::FlyCamController(const Input& input, const Window& window
 
 void axm::FlyCamController::Update(Camera& cam, f32 deltaTime)
 {
+	PROFILE_SCOPE()
 	if (!m_Input.IsMouseButtonDown(MouseButton::Right))
 	{
 		if (!p_ShowCursor)

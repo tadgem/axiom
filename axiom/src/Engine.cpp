@@ -84,6 +84,7 @@ axm::AxiomEngine axm::AxiomEngine::Init()
 
 axm::AxiomEngine axm::AxiomEngine::BAD()
 {
+	PROFILE_SCOPE()
 	Unique<vfspp::VirtualFileSystem> vfs = MakeUnique<vfspp::VirtualFileSystem>();
 	AxiomEngine                      engine;
 	engine.m_OK      = false;
@@ -93,6 +94,7 @@ axm::AxiomEngine axm::AxiomEngine::BAD()
 
 axm::AxiomEngine::~AxiomEngine()
 {
+	PROFILE_SCOPE()
 	if (m_Renderer.m_GPU)
 	{
 		Quit();
@@ -158,6 +160,7 @@ void axm::AxiomEngine::PostFrame()
 
 void axm::AxiomEngine::OnWindowResized(SDL_Event& ev)
 {
+	PROFILE_SCOPE()
 	(void) ev;
 	if (m_Window.m_Window == nullptr)
 	{

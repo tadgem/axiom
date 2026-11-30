@@ -3,6 +3,7 @@
 #include <cstring>
 
 #include "Core/Debug.hpp"
+#include "Core/Profile.hpp"
 
 axm::GPUMesh axm::meshes::CreateMeshFromData(vku::VkState& vk,
                                              const void*   vertexData,
@@ -11,6 +12,7 @@ axm::GPUMesh axm::meshes::CreateMeshFromData(vku::VkState& vk,
                                              u64           numIndices,
                                              const char*   label)
 {
+	PROFILE_SCOPE()
 	(void) label;
 	GPUMesh     mesh{};
 
@@ -42,6 +44,7 @@ axm::GPUMesh axm::meshes::CreateMeshFromData(vku::VkState& vk,
 
 void axm::meshes::Bind(const GPUMesh& mesh, VkCommandBuffer cmd)
 {
+	PROFILE_SCOPE()
 	VkDeviceSize offsets[] = {0};
 	vkCmdBindVertexBuffers(cmd, 0, 1, &mesh.m_VertexBuffer.m_GpuBuffer, offsets);
 	vkCmdBindIndexBuffer(cmd, mesh.m_IndexBuffer.m_GpuBuffer, 0, VK_INDEX_TYPE_UINT32);
@@ -49,6 +52,7 @@ void axm::meshes::Bind(const GPUMesh& mesh, VkCommandBuffer cmd)
 
 void axm::meshes::DrawMesh(const Viewport& viewPort, const GPUMesh& mesh, VkCommandBuffer cmd)
 {
+	PROFILE_SCOPE()
 	VkViewport viewport{};
 	viewport.x        = 0.0f;
 	viewport.y        = 0.0f;

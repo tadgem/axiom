@@ -4,15 +4,18 @@
 #include <cmath>
 
 #include "Core/Debug.hpp"
+#include "Core/Profile.hpp"
 #include "stb_image.h"
 
 axm::Texture axm::Texture::BAD()
 {
+	PROFILE_SCOPE()
 	return {.m_Texture = {}, .m_Valid = false};
 }
 
 void axm::Texture::Free(vku::VkState& vk)
 {
+	PROFILE_SCOPE()
 	m_Texture.m_Sampler = VK_NULL_HANDLE;
 	m_Texture.Free(vk);
 	m_Valid = false;
@@ -25,6 +28,7 @@ axm::Texture axm::textures::CreateTexture2D(GPU&        gpu,
                                             u32         h,
                                             const char* label)
 {
+	PROFILE_SCOPE()
 	(void) label;
 
 	Texture        tex{};
@@ -76,11 +80,13 @@ axm::Texture axm::textures::CreateTexture2D(GPU&        gpu,
 
 void axm::CPUTextureData::Release() const
 {
+	PROFILE_SCOPE()
 	stbi_image_free(m_Data);
 }
 
 axm::CPUTextureData axm::textures::LoadCPUTextureDataFromMemory(void* data, size_t length)
 {
+	PROFILE_SCOPE()
 	int texWidth = 0, texHeight = 0, texChannels = 0;
 	stbi_set_flip_vertically_on_load_thread(true);
 	auto* pixels = stbi_load_from_memory(
@@ -94,6 +100,7 @@ axm::CPUTextureData axm::textures::LoadCPUTextureDataFromMemory(void* data, size
 
 axm::CPUTextureData axm::textures::LoadCPUTextureDataFromFile(const Filesystem::path& path)
 {
+	PROFILE_SCOPE()
 	auto newPath  = path.generic_string();
 	int  texWidth = 0, texHeight = 0, texChannels = 0;
 	stbi_set_flip_vertically_on_load_thread(true);

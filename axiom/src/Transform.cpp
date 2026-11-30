@@ -1,9 +1,11 @@
 #include "Render/Transform.hpp"
 
+#include "Core/Profile.hpp"
 #include "Core/Utils.hpp"
 
 void axm::Transform::UpdateDirectionVectors()
 {
+	PROFILE_SCOPE()
 	const auto eulerRadians = aml::Vec3{aml::DegreesToRadians(m_Euler.GetX()),
 	                                    aml::DegreesToRadians(m_Euler.GetY()),
 	                                    aml::DegreesToRadians(m_Euler.GetZ())};
@@ -16,5 +18,6 @@ void axm::Transform::UpdateDirectionVectors()
 }
 JPH::Mat44 axm::Transform::GetModelMatrix() const
 {
+	PROFILE_SCOPE()
 	return Utils::CreateModelMatrix(m_Position, m_Euler, m_Scale);
 }

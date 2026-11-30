@@ -1,6 +1,7 @@
 #include "Render/Pipeline.hpp"
 
 #include "Core/Debug.hpp"
+#include "Core/Profile.hpp"
 
 vku::VkPipelineData axm::pipeline::CreateRasterPipeline(vku::VkState&            vk,
                                                         Shader&                  shader,
@@ -10,6 +11,7 @@ vku::VkPipelineData axm::pipeline::CreateRasterPipeline(vku::VkState&           
                                                         VkExtent2D               extent,
                                                         u32                      colourCount)
 {
+	PROFILE_SCOPE()
 	if (!shader.Valid())
 	{
 		AXM_LOG_ERROR("Cannot create raster pipeline from an invalid shader");
@@ -30,6 +32,7 @@ vku::VkPipelineData axm::pipeline::CreateRasterDynamicPipeline(vku::VkState&    
                                                                DynArray<VkFormat>            formats,
                                                                vku::PipelineAttachmentState* attachmentState)
 {
+	PROFILE_SCOPE()
 	if (!shader.Valid())
 	{
 		AXM_LOG_ERROR("Cannot create raster pipeline from an invalid shader");
@@ -52,6 +55,7 @@ vku::VkPipelineData axm::pipeline::CreateRasterDynamicPipeline(vku::VkState&    
 
 vku::VkPipelineData axm::pipeline::CreateComputePipeline(vku::VkState& vk, Shader& shader)
 {
+	PROFILE_SCOPE()
 	if (!shader.Valid() || shader.m_Program.m_Stages.empty())
 	{
 		AXM_LOG_ERROR("Cannot create compute pipeline from an invalid shader");

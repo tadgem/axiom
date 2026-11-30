@@ -1,9 +1,11 @@
 #include "Assets/TextureAsset.hpp"
 
+#include "Core/Profile.hpp"
 #include "Core/Utils.hpp"
 
 void OnProcessTextureAssetTransient(axm::AssetTransient* data)
 {
+	PROFILE_SCOPE()
 	using namespace axm;
 }
 
@@ -13,6 +15,7 @@ axm::TextureAssetFactory::TextureAssetFactory(vfspp::VirtualFileSystem& vfs, GPU
 
 axm::AssetLoadResult axm::TextureAssetFactory::LoadAsset(const Filesystem::path& path) const
 {
+	PROFILE_SCOPE()
 	vfspp::IFilePtr file = m_FileSystem.OpenFile(path.generic_string(), vfspp::IFile::FileMode::Read);
 
 	if (!file)
@@ -50,6 +53,7 @@ axm::AssetLoadResult axm::TextureAssetFactory::LoadAsset(const Filesystem::path&
 
 void axm::TextureAssetFactory::UnloadAsset(Asset* asset) const
 {
+	PROFILE_SCOPE()
 	auto* tex = dynamic_cast<TextureAsset*>(asset);
 	if (tex == nullptr)
 	{
@@ -65,6 +69,7 @@ void axm::TextureAssetFactory::UnloadAsset(Asset* asset) const
 
 void axm::TextureAssetFactory::ProcessAssetTransient(AssetTransient* data) const
 {
+	PROFILE_SCOPE()
 	auto*         transient = dynamic_cast<TextureAssetTransient*>(data);
 	TextureAsset* tex       = transient->GetConcreteAsset();
 

@@ -1,6 +1,8 @@
-#include "axiom.hpp"
+#include "Axiom.hpp"
+static constexpr bool ENABLE_MEMORY_LOGGING = false;
+static constexpr bool ENABLE_ASSERTIONS = false;
 
-AXM_OVERRIDE_GLOBAL_NEW(false)
+AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
 
 using namespace axm;
 
@@ -19,7 +21,7 @@ struct Drawable
 {
 	AssetHandle   m_TextureAsset;
 	Texture*      m_Texture = nullptr;
-	StaticMesh    m_Mesh;
+	GPUMesh    m_Mesh;
 	vku::Material m_Material;
 };
 }  // namespace

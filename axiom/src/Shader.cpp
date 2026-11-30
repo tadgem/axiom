@@ -1,10 +1,12 @@
 #include "Render/Shader.hpp"
 
 #include "Core/Debug.hpp"
+#include "Core/Profile.hpp"
 
 axm::Shader::Shader(vku::VkState& vk, const String& vertPath, const String& fragPath)
     : m_VertexPath(vertPath), m_FragmentPath(fragPath), m_IsCompute(false)
 {
+	PROFILE_SCOPE()
 	m_Program = vku::ShaderProgram::CreateGraphicsFromSourcePath(vk, m_VertexPath.c_str(), m_FragmentPath.c_str());
 	m_Valid   = !m_Program.m_Stages.empty();
 	if (!m_Valid)
@@ -15,6 +17,7 @@ axm::Shader::Shader(vku::VkState& vk, const String& vertPath, const String& frag
 
 axm::Shader::Shader(vku::VkState& vk, const String& computePath) : m_ComputePath(computePath), m_IsCompute(true)
 {
+	PROFILE_SCOPE()
 	m_Program = vku::ShaderProgram::CreateComputeFromSourcePath(vk, m_ComputePath.c_str());
 	m_Valid   = !m_Program.m_Stages.empty();
 	if (!m_Valid)
@@ -25,6 +28,7 @@ axm::Shader::Shader(vku::VkState& vk, const String& computePath) : m_ComputePath
 
 void axm::Shader::Free(vku::VkState& vk)
 {
+	PROFILE_SCOPE()
 	if (m_Valid)
 	{
 		m_Program.Free(vk);
@@ -34,6 +38,7 @@ void axm::Shader::Free(vku::VkState& vk)
 
 bool axm::Shader::Reload(vku::VkState& vk)
 {
+	PROFILE_SCOPE()
 	vku::ShaderProgram rebuilt;
 	if (m_IsCompute)
 	{

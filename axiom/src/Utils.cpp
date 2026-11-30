@@ -26,6 +26,7 @@ axm::DynArray<u8> axm::Utils::LoadBinaryFromPath(const Filesystem::path& path)
 }
 JPH::Mat44 axm::Utils::CreateModelMatrix(const aml::Vec3& pos, const aml::Vec3& euler, const aml::Vec3& scale)
 {
+	PROFILE_SCOPE()
 	const auto eulerRadians  = aml::Vec3{aml::DegreesToRadians(euler.GetX()),
                                         aml::DegreesToRadians(euler.GetY()),
                                         aml::DegreesToRadians(euler.GetZ())};
@@ -40,6 +41,7 @@ JPH::Mat44 axm::Utils::CreateModelMatrix(const aml::Vec3& pos, const aml::Vec3& 
 }
 JPH::Mat44 axm::Utils::CreateViewMatrix(const aml::Vec3& pos, const aml::Vec3& euler)
 {
+	PROFILE_SCOPE()
 	const auto eulerRadians  = aml::Vec3{aml::DegreesToRadians(euler.GetX()),
                                         aml::DegreesToRadians(euler.GetY()),
                                         aml::DegreesToRadians(euler.GetZ())};

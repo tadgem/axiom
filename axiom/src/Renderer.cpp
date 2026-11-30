@@ -1,5 +1,6 @@
 #include "Render/Renderer.hpp"
 
+#include "Core/Profile.hpp"
 #include "VkSDL.h"
 
 vku::VkPipelineData& axm::Renderer::CreateRasterPipeline(Shader&                 shader,
@@ -7,6 +8,7 @@ vku::VkPipelineData& axm::Renderer::CreateRasterPipeline(Shader&                
                                                          vku::RasterizationState rasterState,
                                                          DynArray<VkFormat>      attachmentFormats)
 {
+	PROFILE_SCOPE()
 	// TODO: Add default extent for dynamic pipelines.
 	p_Pipelines.push_back(vku::pipelines::CreateDynamicRasterPipeline(m_GPU->m_VK,
 	                                                                  shader.m_Program,
@@ -20,12 +22,14 @@ vku::VkPipelineData& axm::Renderer::CreateRasterPipeline(Shader&                
 
 vku::Material& axm::Renderer::CreateMaterial(Shader& shader)
 {
+	PROFILE_SCOPE()
 	p_Materials.push_back(vku::Material::Create(m_GPU->m_VK, shader.m_Program));
 	return p_Materials.back();
 }
 
 axm::Renderer::Renderer()
 {
+	PROFILE_SCOPE()
 	vku::VkState vk = vku::init::Create<vku::VkSDL>("AXIOM", 1920, 1080, false, true);
 	m_GPU           = MakeUnique<GPU>(vk);
 }

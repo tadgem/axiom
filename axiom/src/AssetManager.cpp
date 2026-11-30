@@ -8,6 +8,7 @@ namespace axm
 {
 AssetHandle AssetLoadInfo::ToHandle() const
 {
+	PROFILE_SCOPE()
 	return {String(m_Path.generic_string()), m_AssetType};
 }
 
@@ -220,6 +221,7 @@ void AssetManager::Shutdown()
 
 static void OnTaskPerformed(u16& remainingTasks, u16 count = 1)
 {
+	PROFILE_SCOPE()
 	// return remainingTasks - 1 if remainingTasks > count, otherwise 0.
 	remainingTasks = (remainingTasks > count) ? (remainingTasks - count) : 0;
 }

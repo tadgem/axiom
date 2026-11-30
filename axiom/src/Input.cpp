@@ -52,6 +52,7 @@ bool axm::Input::IsMouseButtonDown(const MouseButton& button) const
 }
 bool axm::Input::IsMouseButtonJustPressed(const MouseButton& button) const
 {
+	PROFILE_SCOPE()
 	return std::ranges::find(p_JustPressedMouseButtons.begin(), p_JustPressedMouseButtons.end(), button) !=
 	       p_JustPressedMouseButtons.end();
 }

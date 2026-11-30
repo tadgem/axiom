@@ -9,6 +9,7 @@
 
 static axm::TextureMapType GetTextureTypeFromAssimp(const aiTextureType& t)
 {
+	PROFILE_SCOPE()
 	switch (t)
 	{
 		case aiTextureType_DIFFUSE:
@@ -39,6 +40,7 @@ static axm::TextureMapType GetTextureTypeFromAssimp(const aiTextureType& t)
 
 static aiTextureType GetAssimpTextureType(const axm::TextureMapType& t)
 {
+	PROFILE_SCOPE()
 	switch (t)
 	{
 		case axm::TextureMapType::Diffuse:
@@ -134,6 +136,7 @@ thread_local axm::DynArray<u32> g_IndexDataCommitBuffer;
 
 void                            PushFloatToVertexBuffer(float f)
 {
+	PROFILE_SCOPE()
 	u8* begin = g_VertexDataCommitBuffer.data() + g_VertexDataCommitBuffer.size();
 
 	g_VertexDataCommitBuffer.insert(g_VertexDataCommitBuffer.end(), {0, 0, 0, 0});
@@ -143,6 +146,7 @@ void                            PushFloatToVertexBuffer(float f)
 
 void PushBonesToVertexBuffer(axm::GPUMesh::VertexBones b)
 {
+	PROFILE_SCOPE()
 	u8* begin = g_VertexDataCommitBuffer.data() + g_VertexDataCommitBuffer.size();
 
 	for (auto i = 0; i < sizeof(b); i++)
@@ -155,6 +159,7 @@ void PushBonesToVertexBuffer(axm::GPUMesh::VertexBones b)
 
 void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 {
+	PROFILE_SCOPE()
 	using namespace axm;
 	g_VertexDataCommitBuffer.clear();
 	// TODO(LiamD) : This is horrible, we need to account for varios vertex layouts..
@@ -237,6 +242,7 @@ void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 
 void ProcessStaticMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 {
+	PROFILE_SCOPE()
 	using namespace axm;
 	g_VertexDataCommitBuffer.clear();
 	// TODO(LiamD) : This is horrible, we need to account for varios vertex layouts..

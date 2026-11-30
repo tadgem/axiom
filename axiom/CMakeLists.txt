@@ -1,4 +1,30 @@
-file(GLOB_RECURSE AXM_SRCS src/*.cpp)
+set(AXM_SRCS
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/AssetManager.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Assets.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Camera.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Defaults.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ECS.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Engine.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/ImGuiUtils.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Input.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/MeshECS.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Model.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Pipeline.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Profile.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Renderer.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Shader.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Shapes.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/STL.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Texture.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/TextureAsset.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Transform.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Utils.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Viewport.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/Window.cpp
+)
+## Add Axiom logging impl. to VKU
+target_sources(vku PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/VkuLogging.cpp)
 
 add_library(axiom STATIC
     ${THIRD_PARTY_DIRS}/imguizmo/ImGuizmo.cpp
@@ -16,6 +42,7 @@ target_link_libraries(axiom PUBLIC
         luajit::lib
         vfspp
 )
+
 set(AXIOM_INCLUDES
         ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${IMGUIZMO_INCLUDE_DIRS}

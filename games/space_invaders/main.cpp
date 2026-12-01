@@ -135,7 +135,7 @@ int main()
 			        });
 		}
 
-		//profiler::ProfilerImGuiWindow(init);
+		profiler::ProfilerImGuiWindow(init);
 
 		if (ImGui::Begin("Example (Forward)"))
 		{

@@ -6,6 +6,10 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build static libraries" FORCE)
 
+if (MSVC)
+    add_compile_options(/Zc:preprocessor)
+endif()
+
 message("-- Axiom : Configuring build --")
 
 # mimalloc

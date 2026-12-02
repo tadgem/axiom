@@ -49,21 +49,59 @@ int main()
 
 	auto on_loaded = [&](Asset* asset)
 	{
-		const auto* model = dynamic_cast<ModelAsset*>(asset);
-		for (const auto& entry : model->m_Data.m_Meshes)
+		auto try_load_model = [&]() -> bool
 		{
-			SpaceInvaders::Drawable drawable;
-			drawable.m_Mesh = entry.m_Mesh;
-			if (entry.m_MaterialIndex < model->m_Data.m_Materials.size() && model->m_Data.m_Materials[entry.m_MaterialIndex].m_TextureMaps.size() > TextureMapType::Diffuse)
+			const auto* model = dynamic_cast<ModelAsset*>(asset);
+
+			if (model)
 			{
-				drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-												  .m_TextureMaps[TextureMapType::Diffuse]
-												  .m_Handle;
+				AXM_LOG("Asset contains {} meshes", model->m_Data.m_Meshes.size());
+				AXM_LOG("Asset contains {} materials", model->m_Data.m_Materials.size());
+				AXM_LOG("Asset contains {} skeletal meshes", model->m_Data.m_SkeletalMeshes.size());
+
+				for (const auto& entry : model->m_Data.m_Meshes)
+				{
+					SpaceInvaders::Drawable drawable;
+					drawable.m_Mesh = entry.m_Mesh;
+					if (entry.m_MaterialIndex < model->m_Data.m_Materials.size() && model->m_Data.m_Materials[entry.m_MaterialIndex].m_TextureMaps.size() > TextureMapType::Diffuse)
+					{
+						drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
+														  .m_TextureMaps[TextureMapType::Diffuse]
+														  .m_Handle;
+					}
+
+					drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
+					drawable.m_Material.CreateBuffer(vk, 0, 0);
+					drawables.push_back(std::move(drawable));
+				}
 			}
 
-			drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
-			drawable.m_Material.CreateBuffer(vk, 0, 0);
-			drawables.push_back(std::move(drawable));
+			return true;
+		};
+
+		AXM_LOG("Handling asset load. Path: {}, Type: {}", asset->m_Path.string(), CAST(asset->m_Handle.m_AssetType, i64));
+
+		bool success = false;
+
+		if (asset->m_Handle.m_AssetType == AssetType::Model)
+		{
+			if (try_load_model())
+			{
+				success = true;
+			}
+		}
+		else
+		{
+			AXM_LOG_ERROR("Unhandled asset load type: {}", CAST(asset->m_Handle.m_AssetType, i64));
+		}
+
+		if (success)
+		{
+			AXM_LOG("Asset load handling successful: {}", asset->m_Path.string());
+		}
+		else
+		{
+			AXM_LOG_ERROR("Asset load handling failed: {}", asset->m_Path.string());
 		}
 	};
 

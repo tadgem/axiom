@@ -250,6 +250,8 @@ void ProcessStaticMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 	g_IndexDataCommitBuffer.clear();
 	g_IndexDataCommitBuffer.reserve(CAST(mesh->mNumFaces * 3, size_t));
 
+	AXM_LOG("Processing mesh {}", String(mesh->mName.C_Str()));
+
 	for (auto i = 0; i < mesh->mNumVertices; i++)
 	{
 		// positions
@@ -302,6 +304,8 @@ void axm::ModelAssetFactory::ProcessAssetTransient(AssetTransient* data) const
 	ModelAsset* model     = transient->GetConcreteAsset();
 	auto*       mesh      = transient->m_TransientData.m_Scene->mMeshes[transient->m_CurrentStep++];
 
+	AXM_LOG("Processing scene {}", transient->m_TransientData.m_Scene->mName.C_Str());
+	
 	if (!mesh->HasNormals())
 	{
 		AXM_LOG_ERROR("Mesh {} does not have any normals", model->m_Path.generic_string());

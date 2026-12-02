@@ -54,20 +54,22 @@ int main()
 		{
 			SpaceInvaders::Drawable drawable;
 			drawable.m_Mesh = entry.m_Mesh;
-			if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
+			if (entry.m_MaterialIndex < model->m_Data.m_Materials.size() && model->m_Data.m_Materials[entry.m_MaterialIndex].m_TextureMaps.size() > TextureMapType::Diffuse)
 			{
 				drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
 												  .m_TextureMaps[TextureMapType::Diffuse]
 												  .m_Handle;
 			}
+
 			drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
 			drawable.m_Material.CreateBuffer(vk, 0, 0);
 			drawables.push_back(std::move(drawable));
 		}
 	};
 
-	init.m_AssetManager.LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model,on_loaded);
-	init.m_AssetManager.LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
+	//init.m_AssetManager.LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model,on_loaded);
+	//init.m_AssetManager.LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
+	init.m_AssetManager.LoadAsset("/models/test_scene/TestScene.glb", AssetType::Model, on_loaded);
 
 	FlyCamController controller(init.m_Input, init.m_Window);
 

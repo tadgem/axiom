@@ -124,7 +124,10 @@ bool axm::AxiomEngine::PreFrame()
 	m_Input.ClearInputs();
 
 	auto* sdlBackend      = static_cast<vku::VkSDL*>(m_Renderer.m_GPU->m_VK.m_Backend.get());
-	sdlBackend->m_OnEvent = [this](SDL_Event& event) { m_Input.HandleFrameInputEvent(event); };
+	sdlBackend->m_OnEvent = [this](SDL_Event& event)
+	{
+		m_Input.HandleFrameInputEvent(event);
+	};
 
 	// Polls events (feeding the input hook above), rebuilds the ImGui frame and
 	// waits for/acquires the next swapchain image.

@@ -7,8 +7,8 @@
 #include "Core/Debug.hpp"
 #include "Core/Profile.hpp"
 #include "Core/Utils.hpp"
-#include "ImGui/imgui.h"
-#include "ImGui/imgui_impl_vulkan.h"
+#include "imgui.h"
+#include "backends/imgui_impl_vulkan.h"
 #include "ImGuizmo.h"
 #include "SDL3/SDL.h"
 #include "VkSDL.h"
@@ -27,6 +27,7 @@ axm::AxiomEngine axm::AxiomEngine::Init()
 	AxiomEngine    engine   = {};
 
 	const uint32_t MAX_MIPS = 16;
+
 
 	vku::textures::CreateImageSampler(engine.m_Renderer.m_GPU->m_VK,
 	                                  MAX_MIPS,
@@ -66,7 +67,6 @@ axm::AxiomEngine axm::AxiomEngine::Init()
 	cfg.FontDataOwnedByAtlas   = false;
 	ImGui::GetIO().FontDefault = ImGui::GetIO().Fonts->AddFontFromMemoryTTF(
 	        &archivo_regular_ttf[0], archivo_regular_ttf_size, 14.0f, &cfg);
-	ImGui_ImplVulkan_CreateFontsTexture();
 
 	engine.m_OK      = true;
 	engine.m_Running = engine.m_Renderer.m_GPU->m_VK.m_ShouldRun;

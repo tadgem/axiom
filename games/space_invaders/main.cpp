@@ -177,11 +177,13 @@ int main()
 
 		profiler::ProfilerImGuiWindow(init);
 
+		static char debug_text[512] = {0};
 		if (ImGui::Begin("Example (Forward)"))
 		{
 			ImGuiEx::TransformEdit(g_Transform);
 			ImGuiEx::CameraEdit(g_Cam);
 			ImGuiEx::FlyCamControllerEdit(controller);
+			ImGui::InputText("Some Textbox", &debug_text[0], 512);
 		}
 		ImGui::End();
 

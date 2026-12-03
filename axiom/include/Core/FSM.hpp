@@ -2,7 +2,7 @@
 #include <type_traits>
 
 #include "Core/STL.hpp"
-#include "lj_obj.h"
+
 namespace axm
 {
 	template<typename StateEnum, typename TriggerEnum>

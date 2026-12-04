@@ -30,7 +30,7 @@ int main()
 	g_Transform.m_Scale              = aml::Vec3(0.2f, 0.2f, 0.2f);
 	g_MVP                            = GetMVP(g_Transform, g_Cam);
 
-	SpaceInvaders::GameFSM fsm = SpaceInvaders::GetFSM();
+	SpaceInvaders::SpaceInvadersFSM fsm = SpaceInvaders::GetFSM();
 
 
 	vku::VertexDescription  vertDesc = vertex::PosNormalUV::GetVertexDescription(vk);

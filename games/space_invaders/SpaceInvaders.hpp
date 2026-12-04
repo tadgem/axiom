@@ -1,5 +1,5 @@
 #pragma once
-#include "Axiom.hpp"
+#include "SpaceInvaders/GameState.hpp"
 namespace SpaceInvaders
 {
 	using namespace axm;
@@ -13,54 +13,22 @@ namespace SpaceInvaders
 		Transform		m_Transform;
 	};
 
-	enum class Trigger
+	class GameObject
 	{
-		None,
-		Start,
-		Die
+		Drawable			m_Drawable;
+		aml::Sphere			m_Sphere;
+		u32					m_Health = 100;
+		f32					m_MoveSpeed = 1.0f;
 	};
 
-	enum class GameState
+	class Player : public GameObject
 	{
-		MainMenu,
-		Game,
-		GameOver
+
 	};
 
-	using GameFSM = axm::FSM<GameState, Trigger>;
-
-	Trigger MenuUpdate()
+	class Enemy : public GameObject
 	{
-		ImGui::Text("Main Menu");
-		return Trigger::None;
-	}
+	};
 
-	Trigger GameUpdate()
-	{
-		ImGui::Text("Game");
-		return Trigger::None;
-	}
-
-	Trigger GameOverUpdate()
-	{
-		ImGui::Text("Game Over");
-		return Trigger::None;
-	}
-
-
-
-	GameFSM GetFSM()
-	{
-		GameFSM gameFSM(GameState::MainMenu);
-		gameFSM.AddState(GameState::MainMenu, MenuUpdate);
-		gameFSM.AddState(GameState::Game, GameUpdate);
-		gameFSM.AddState(GameState::GameOver, GameOverUpdate);
-
-		gameFSM.AddTrigger(GameState::MainMenu, Trigger::Start, GameState::Game);
-		gameFSM.AddTrigger(GameState::Game, Trigger::Die, GameState::GameOver);
-		gameFSM.AddTrigger(GameState::GameOver, Trigger::Start, GameState::MainMenu);
-
-		return gameFSM;
-	}
 
 }

@@ -39,7 +39,6 @@ target_link_libraries(axiom PUBLIC
         flecs_static
         mimalloc-static
         Jolt
-        luajit::lib
         vfspp
 )
 
@@ -51,7 +50,6 @@ set(AXIOM_INCLUDES
         ${GLM_INCLUDES}
         ${MIMALLOC_INCLUDE_DIRS}
         ${SINGLE_HEADER_INCLUDE_DIRS}
-        ${SUBMODULE_DIRS}/luajit-cmake/LuaJIT/src
         ${SUBMODULE_DIRS}/flecs/include
         ${SUBMODULE_DIRS}/vfspp/include)
 

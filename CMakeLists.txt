@@ -46,9 +46,6 @@ set(OVERRIDE_CXX_FLAGS OFF CACHE BOOL "Disable Jolt overriding CXX flags" FORCE)
 set(USE_STATIC_MSVC_RUNTIME_LIBRARY OFF CACHE BOOL "Disable Jolt static MSVC runtime library" FORCE)
 add_subdirectory(submodules/jolt/Build)
 
-# Lua
-add_subdirectory(submodules/luajit-cmake)
-
 # VFSPP
 add_subdirectory(submodules/vfspp)
 

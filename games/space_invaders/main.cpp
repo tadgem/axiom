@@ -1,6 +1,7 @@
 
 #include "Axiom.hpp"
 #include "SpaceInvaders.hpp"
+#include "SpaceInvaders/App.hpp"
 
 static constexpr bool ENABLE_MEMORY_LOGGING = false;
 static constexpr bool ENABLE_ASSERTIONS = false;
@@ -12,6 +13,11 @@ using namespace axm;
 static aml::Mat44 g_MVP;
 static Transform  g_Transform;
 static Camera     g_Cam;
+
+static SpaceInvaders::GameObject* g_playerGameObjectPtr;
+static SpaceInvaders::GameObject* g_enemyUfoBronzeGameObjectPtr;
+static SpaceInvaders::GameObject* g_enemyUfoSilverGameObjectPtr;
+static SpaceInvaders::GameObject* g_enemyUfoGoldGameObjectPtr;
 
 static aml::Mat44 GetMVP(const Transform& trans, const Camera& cam)
 {
@@ -46,36 +52,57 @@ int main()
 	AXM_LOG("Starting Axiom Main Loop");
 
 	auto drawables = DynArray<SpaceInvaders::Drawable>{};
+	drawables.reserve(16);
 
-	auto on_loaded = [&](Asset* asset)
+	auto create_drawable = [&](const ModelAsset* model) -> SpaceInvaders::Drawable*
+	{
+		AXM_ASSERT(model->m_Data.m_Meshes.size() == 1, "create_drawable : Model must contain a single mesh.");
+
+		auto meshData = model->m_Data.m_Meshes[0];
+
+		SpaceInvaders::Drawable drawable;
+		drawable.m_Mesh = meshData.m_Mesh;
+		if (meshData.m_MaterialIndex < model->m_Data.m_Materials.size() && model->m_Data.m_Materials[meshData.m_MaterialIndex].m_TextureMaps.size() > TextureMapType::Diffuse)
+		{
+			drawable.m_TextureAsset = model->m_Data.m_Materials[meshData.m_MaterialIndex]
+											  .m_TextureMaps[TextureMapType::Diffuse]
+											  .m_Handle;
+		}
+
+		drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
+		drawable.m_Material.CreateBuffer(vk, 0, 0);
+		drawables.push_back(std::move(drawable));
+
+		return &drawables.back();
+	};
+
+	auto create_game_object = [&](Asset* asset) -> SpaceInvaders::GameObject*
+	{
+		const auto* model = dynamic_cast<ModelAsset*>(asset);
+
+		if (!model)
+		{
+			AXM_LOG_ERROR("Failed to load model. Asset load type: {}", CAST(asset->m_Handle.m_AssetType, i64));
+			return nullptr;
+		}
+
+		SpaceInvaders::Drawable* p_drawable = create_drawable(model);
+
+		return SpaceInvaders::CreateGameObject(p_drawable);
+	};
+
+	auto on_loaded_generic = [&](Asset* asset)
 	{
 		auto try_load_model = [&]() -> bool
 		{
 			const auto* model = dynamic_cast<ModelAsset*>(asset);
 
-			if (model)
+			if (!model)
 			{
-				AXM_LOG("Asset contains {} meshes", model->m_Data.m_Meshes.size());
-				AXM_LOG("Asset contains {} materials", model->m_Data.m_Materials.size());
-				AXM_LOG("Asset contains {} skeletal meshes", model->m_Data.m_SkeletalMeshes.size());
-
-				for (const auto& entry : model->m_Data.m_Meshes)
-				{
-					SpaceInvaders::Drawable drawable;
-					drawable.m_Mesh = entry.m_Mesh;
-					if (entry.m_MaterialIndex < model->m_Data.m_Materials.size() && model->m_Data.m_Materials[entry.m_MaterialIndex].m_TextureMaps.size() > TextureMapType::Diffuse)
-					{
-						drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-														  .m_TextureMaps[TextureMapType::Diffuse]
-														  .m_Handle;
-					}
-
-					drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
-					drawable.m_Material.CreateBuffer(vk, 0, 0);
-					drawables.push_back(std::move(drawable));
-				}
+				return false;
 			}
 
+			create_drawable(model);
 			return true;
 		};
 
@@ -105,9 +132,26 @@ int main()
 		}
 	};
 
-	//init.m_AssetManager.LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model,on_loaded);
-	//init.m_AssetManager.LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
-	init.m_AssetManager.LoadAsset("/models/test_scene/TestScene.glb", AssetType::Model, on_loaded);
+	init.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOBronze.glb", AssetType::Model, [&](Asset* asset)
+	{
+		AXM_LOG("Bronze UFO Game Object Created");
+		g_enemyUfoBronzeGameObjectPtr = create_game_object(asset);
+	});
+	init.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOSilver.glb", AssetType::Model, [&](Asset* asset)
+	{
+		AXM_LOG("Silver UFO Game Object Created");
+		g_enemyUfoSilverGameObjectPtr = create_game_object(asset);
+	});
+	init.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOGold.glb", AssetType::Model, [&](Asset* asset)
+	{
+		AXM_LOG("Gold UFO Game Object Created");
+		g_enemyUfoGoldGameObjectPtr = create_game_object(asset);
+	});
+	init.m_AssetManager.LoadAsset("/models/space_invaders/PlayerShip.glb", AssetType::Model, [&](Asset* asset)
+	{
+		AXM_LOG("Player Game Object Created");
+		g_playerGameObjectPtr = create_game_object(asset);
+	});
 
 	FlyCamController controller(init.m_Input, init.m_Window);
 
@@ -130,7 +174,7 @@ int main()
 					}
 				}
 
-				drawable.m_Material.SetBuffer(vk.m_CurrentFrameIndex, 0, 0, g_MVP);
+				drawable.m_Material.SetBuffer(vk.m_CurrentFrameIndex, 0, 0, GetMVP(drawable.m_Transform, g_Cam));
 				if (drawable.m_Texture)
 				{
 					drawable.m_Material.SetSampler(vk, "diffuse", drawable.m_Texture->m_Texture);
@@ -186,6 +230,46 @@ int main()
 			ImGui::InputText("Some Textbox", &debug_text[0], 512);
 		}
 		ImGui::End();
+
+		if (ImGui::Begin("Transform Test"))
+		{
+			if (ImGui::TreeNode("Position"))
+			{
+				auto draw_transform = [&](SpaceInvaders::GameObject* gameObject, const String& label) -> void
+				{
+					if (gameObject == nullptr)
+					{
+						ImGui::Text("Null: ", label.c_str());
+						return;
+					}
+
+					auto position = gameObject->GetPosition();
+
+					float arr[3];
+					arr[0] = position.GetX();
+					arr[1] = position.GetY();
+					arr[2] = position.GetZ();
+
+					if (ImGui::DragFloat3(label.c_str(), arr))
+					{
+						position.SetX(arr[0]);
+						position.SetY(arr[1]);
+						position.SetZ(arr[2]);
+
+						gameObject->SetPosition(position);
+					}
+				};
+
+				draw_transform(g_playerGameObjectPtr, "Player");
+				draw_transform(g_enemyUfoBronzeGameObjectPtr, "Enemy UFO Bronze");
+				draw_transform(g_enemyUfoSilverGameObjectPtr, "Enemy UFO Silver");
+				draw_transform(g_enemyUfoGoldGameObjectPtr, "Enemy UFO Gold");
+
+				ImGui::TreePop();
+			}
+
+			ImGui::End();
+		}
 
 		if (ImGui::Begin("FSM Test"))
 		{

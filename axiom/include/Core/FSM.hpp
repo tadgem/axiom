@@ -59,6 +59,11 @@ namespace axm
 				}
 				p_CurrentState = t->m_DstState;
 				State* new_state = GetState(p_CurrentState);
+				if (!new_state)
+				{
+					AXM_LOG_ERROR("FSM : Could not find state entry for current state : {}", static_cast<u32>(p_CurrentState));
+					return;
+				}
 				if (new_state->m_Entry)
 				{
 					new_state->m_Entry();

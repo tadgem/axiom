@@ -27,13 +27,13 @@
 #define AXM_FLUSH_LOG_EVERY_TIME()
 #endif
 #define AXM_LOG(fmt, ...)                                                                                              \
-	std::println("Axiom : " fmt __VA_OPT__(,) __VA_ARGS__);                                                                         \
+	std::println("Axiom : " fmt __VA_OPT__(, ) __VA_ARGS__);                                                           \
 	AXM_FLUSH_LOG_EVERY_TIME();
 #define AXM_LOG_INFO(fmt, ...)                                                                                         \
-	std::println("Axiom : INFO : " fmt __VA_OPT__(,) __VA_ARGS__ );                                                                  \
+	std::println("Axiom : INFO : " fmt __VA_OPT__(, ) __VA_ARGS__);                                                    \
 	AXM_FLUSH_LOG_EVERY_TIME();
 #define AXM_LOG_ERROR(fmt, ...)                                                                                        \
-	std::println("Axiom : ERROR : " fmt __VA_OPT__(,) __VA_ARGS__ );                                                                 \
+	std::println("Axiom : ERROR : " fmt __VA_OPT__(, ) __VA_ARGS__);                                                   \
 	AXM_FLUSH_LOG_EVERY_TIME();
 #else
 #define AXM_LOG(fmt, ...)
@@ -43,5 +43,7 @@
 #endif
 
 #define AXM_STACK_TRACE() AXM_LOG("TRACE:\n{}\n", std::to_string(std::stacktrace::current()))
-#define AXM_ASSERT(X, msg) assert(X && msg)
-#define AXM_ASSERT_NOT_REACHED() AXM_ASSERT(false, "Should not be reached"); AXM_STACK_TRACE()
+#define AXM_ASSERT(X, msg) assert(X&& msg)
+#define AXM_ASSERT_NOT_REACHED()                                                                                       \
+	AXM_ASSERT(false, "Should not be reached");                                                                        \
+	AXM_STACK_TRACE()

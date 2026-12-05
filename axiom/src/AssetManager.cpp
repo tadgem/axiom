@@ -3,7 +3,6 @@
 #include "Core/Maths.hpp"
 #include "Core/Profile.hpp"
 
-
 namespace axm
 {
 AssetHandle AssetLoadInfo::ToHandle() const

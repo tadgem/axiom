@@ -299,7 +299,7 @@ void axm::ModelAssetFactory::ProcessAssetTransient(AssetTransient* data) const
 	auto*       mesh      = transient->m_TransientData.m_Scene->mMeshes[transient->m_CurrentStep++];
 
 	AXM_LOG("Processing scene {}", transient->m_TransientData.m_Scene->mName.C_Str());
-	
+
 	if (!mesh->HasNormals())
 	{
 		AXM_LOG_ERROR("Mesh {} does not have any normals", model->m_Path.generic_string());

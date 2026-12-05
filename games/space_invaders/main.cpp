@@ -205,8 +205,13 @@ int main()
                                                              height * 0.5f,
                                                              width * 0.2f,
                                                              width * 0.7f,
-                                                             nvgRGBA(25, 30, 44, 255),
-                                                             nvgRGBA(10, 12, 18, 255));
+                                                             nvgRGBA(25, 30, 44, 128),
+                                                             nvgRGBA(10, 12, 18, 128));
+
+			        	nvgBeginPath(nvg);
+						nvgRoundedRect(nvg, width / 2.0, height/ 2.0, 200, 200, 3.0f);
+						nvgFillPaint(nvg, bgPaint);
+			        	nvgFill(nvg);
 				        nvgEndFrame(nvg);
 
 				        vkCmdEndRenderPass(cmd);

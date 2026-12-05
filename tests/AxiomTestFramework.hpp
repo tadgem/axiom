@@ -53,7 +53,7 @@ struct TestResult
 	}
 
 #define AXM_BEGIN_TESTS(suite_name)                                                                                    \
-	AXM_OVERRIDE_GLOBAL_NEW(true)                                                                                      \
+	AXM_OVERRIDE_GLOBAL_NEW(false, false)                                                                              \
 	int main()                                                                                                         \
 	{                                                                                                                  \
 		TestVector<axm::TestResult> sResults{};                                                                        \
@@ -85,7 +85,7 @@ struct TestResult
 		f64 time_taken_##TEST_NAME     = timer_##TEST_NAME.ElapsedMillisecondsF();                                     \
 		result_##TEST_NAME.mElapsedMs  = time_taken_##TEST_NAME;                                                       \
 		sResults.push_back(result_##TEST_NAME);                                                                        \
-		if (engine.m_VK)                                                                                               \
+		if (engine.m_Renderer.m_GPU)                                                                                   \
 		{                                                                                                              \
 			engine.Quit();                                                                                             \
 		}                                                                                                              \

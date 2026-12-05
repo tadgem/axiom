@@ -10,10 +10,10 @@ namespace
 TestResult Engine_Initialises(AxiomEngine* e)
 {
 	AXM_TEST_ASSERT(e->m_OK, "AxiomEngine::Init reported failure");
-	AXM_TEST_ASSERT(e->m_VK != nullptr, "vku state was not created");
+	AXM_TEST_ASSERT(e->m_Renderer.m_GPU != nullptr, "vku state was not created");
 	AXM_TEST_ASSERT(e->m_Window.m_Window != nullptr, "SDL window was not created");
-	AXM_TEST_ASSERT(e->m_VK->m_SwapChainImageExtent.width > 0, "Swapchain width invalid");
-	AXM_TEST_ASSERT(e->m_VK->m_SwapChainImageExtent.height > 0, "Swapchain height invalid");
+	AXM_TEST_ASSERT(e->m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.width > 0, "Swapchain width invalid");
+	AXM_TEST_ASSERT(e->m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.height > 0, "Swapchain height invalid");
 	return TestResult::Pass();
 }
 
@@ -36,7 +36,7 @@ TestResult Engine_CanResizeWindow(AxiomEngine* e)
 
 TestResult Engine_NanoVgContextWorks(AxiomEngine* e)
 {
-	NVGcontext* nvg = e->m_VK->m_NanoVG;
+	NVGcontext* nvg = e->m_Renderer.m_GPU->m_VK.m_NanoVG;
 	AXM_TEST_ASSERT(nvg != nullptr, "NanoVG context was not created by vku");
 
 	nvgBeginFrame(nvg, 512, 512, 1.0f);
@@ -89,7 +89,7 @@ TestResult Camera_ViewMatrix(AxiomEngine* e)
 
 TestResult Shaders_CompileFromSource(AxiomEngine* e)
 {
-	Shader shader(*e->m_VK, "resources/shaders/cube.vert", "resources/shaders/cube.frag");
+	Shader shader(e->m_Renderer.m_GPU->m_VK, "resources/shaders/cube.vert", "resources/shaders/cube.frag");
 	AXM_TEST_ASSERT(shader.Valid(), "Expected cube shader to compile from GLSL source");
 	return TestResult::Pass();
 }

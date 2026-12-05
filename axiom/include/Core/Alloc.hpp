@@ -7,27 +7,11 @@
                                                                                                                        \
 	void* operator new(std::size_t count)                                                                              \
 	{                                                                                                                  \
-		if (ENABLE_MEMORY_TRACING)                                                                                     \
-		{                                                                                                              \
-			AXM_STACK_TRACE();                                                                                         \
-		}                                                                                                              \
-		if (ENABLE_ASSERTIONS)                                                                                         \
-		{                                                                                                              \
-			AXM_ASSERT_NOT_REACHED();                                                                                  \
-		}                                                                                                              \
 		return mi_malloc(count);                                                                                       \
 	}                                                                                                                  \
                                                                                                                        \
 	void* operator new(std::size_t count, const std::nothrow_t& tag) noexcept                                          \
 	{                                                                                                                  \
-		if (ENABLE_MEMORY_TRACING)                                                                                     \
-		{                                                                                                              \
-			AXM_STACK_TRACE();                                                                                         \
-		}                                                                                                              \
-		if (ENABLE_ASSERTIONS)                                                                                         \
-		{                                                                                                              \
-			AXM_ASSERT_NOT_REACHED();                                                                                  \
-		}                                                                                                              \
 		return mi_malloc(count);                                                                                       \
 	}                                                                                                                  \
                                                                                                                        \
@@ -43,27 +27,11 @@
                                                                                                                        \
 	void* operator new(std::size_t count, std::align_val_t al)                                                         \
 	{                                                                                                                  \
-		if (ENABLE_MEMORY_TRACING)                                                                                     \
-		{                                                                                                              \
-			AXM_STACK_TRACE();                                                                                         \
-		}                                                                                                              \
-		if (ENABLE_ASSERTIONS)                                                                                         \
-		{                                                                                                              \
-			AXM_ASSERT_NOT_REACHED();                                                                                  \
-		}                                                                                                              \
 		return mi_malloc_aligned(count, static_cast<size_t>(al));                                                      \
 	}                                                                                                                  \
                                                                                                                        \
 	void* operator new(std::size_t count, std::align_val_t al, const std::nothrow_t& tag) noexcept                     \
 	{                                                                                                                  \
-		if (ENABLE_MEMORY_TRACING)                                                                                     \
-		{                                                                                                              \
-			AXM_STACK_TRACE();                                                                                         \
-		}                                                                                                              \
-		if (ENABLE_ASSERTIONS)                                                                                         \
-		{                                                                                                              \
-			AXM_ASSERT_NOT_REACHED();                                                                                  \
-		}                                                                                                              \
 		return mi_malloc_aligned(count, static_cast<size_t>(al));                                                      \
 	}                                                                                                                  \
                                                                                                                        \

@@ -55,7 +55,7 @@ axm::Texture axm::textures::CreateTexture2D(GPU&        gpu,
 	        image,
 	        memory);
 	vku::textures::CreateImageView(vk, image, format, mips, VK_IMAGE_ASPECT_COLOR_BIT, view);
-	const VkDeviceSize imageSize = static_cast<VkDeviceSize>(w) * h * 4;
+	const VkDeviceSize imageSize = static_cast<VkDeviceSize>(w * h * vku::textures::GetFormatSize(format));
 
 	vku::MappedBuffer  staging   = vku::buffers::CreateMappedBuffer(
             vk,

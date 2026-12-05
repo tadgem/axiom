@@ -154,7 +154,7 @@ void PushBonesToVertexBuffer(axm::GPUMesh::VertexBones b)
 		g_VertexDataCommitBuffer.push_back(0);
 	}
 
-	memcpy(begin, &b, sizeof(float));
+	memcpy(begin, &b, sizeof(axm::GPUMesh::VertexBones));
 }
 
 void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
@@ -181,13 +181,7 @@ void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 			PushFloatToVertexBuffer(mesh->mNormals[i].y);
 			PushFloatToVertexBuffer(mesh->mNormals[i].z);
 		}
-		if (mesh->HasBones())
-		{
-			auto* b = mesh->mBones[0];
 
-			// vertex bone attribute is 4 x 32 bytes [16:boneIdx][16:vertexWeight]
-			int   i = 10;
-		}
 		// todo: support additional tex coords
 		if (mesh->HasTextureCoords(0))
 		{
@@ -197,7 +191,6 @@ void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 
 		if (mesh->HasBones())
 		{
-			auto*                b           = mesh->mBones[0];
 			GPUMesh::VertexBones vertexBones = {};
 
 			auto                 count       = 0;
@@ -210,6 +203,7 @@ void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 					{
 						vertexBones.m_BoneIndex[count]  = static_cast<u16>(b);
 						vertexBones.m_BoneWeight[count] = f16(bone->mWeights[w].mWeight);
+						count++;
 					}
 				}
 			}

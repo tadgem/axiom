@@ -17,32 +17,20 @@ namespace SpaceInvaders
 	{
 	public:
 	    GameObject(Drawable* m_drawable, const aml::Sphere& m_sphere, u32 m_health, f32 m_move_speed)
-	        : p_Drawable(m_drawable), m_Sphere(m_sphere), m_Health(m_health), m_MoveSpeed(m_move_speed)
+	        : m_Drawable(m_drawable), m_Sphere(m_sphere), m_Health(m_health), m_MoveSpeed(m_move_speed)
 	    {}
 
-	    aml::Vec3 GetPosition() const {
-		    return p_Drawable->m_Transform.m_Position;
-	    };
-
-		void SetPosition(const aml::Vec3 position)
-		{
-			p_Drawable->m_Transform.m_Position = position;
-		}
-
-	private:
-	    Drawable*			p_Drawable;
+	    Drawable*			m_Drawable;
 		aml::Sphere			m_Sphere;
 		u32					m_Health = 100;
 		f32					m_MoveSpeed = 1.0f;
 	};
 
-    inline GameObject* CreateGameObject(Drawable* p_drawable)
+    static GameObject* CreateGameObject(Drawable* drawable)
 	{
-    	AXM_LOG("Creating GameObject. Drawable ptr: {}", CAST(p_drawable, void*));
+    	AXM_LOG("Creating GameObject. Drawable ptr: {}", CAST(drawable, void*));
 
-		auto* result = new GameObject(p_drawable, aml::Sphere{}, 100, 1.0f);
-
-		return result;
+		return AXM_NEW(GameObject, drawable, aml::Sphere{}, 100, 1.0f);
 	}
 
 	class Player : public GameObject

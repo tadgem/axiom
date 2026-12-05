@@ -10,8 +10,6 @@ AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
 
 using namespace axm;
 
-static aml::Mat44 g_MVP;
-static Transform  g_Transform;
 static Camera     g_Cam;
 
 static SpaceInvaders::GameObject* g_playerGameObjectPtr;
@@ -32,9 +30,6 @@ int main()
 	AXM_ASSERT(init.m_OK, "Failed to start AXIOM");
 
 	vku::VkState& vk                 = init.m_Renderer.m_GPU->m_VK;
-
-	g_Transform.m_Scale              = aml::Vec3(0.2f, 0.2f, 0.2f);
-	g_MVP                            = GetMVP(g_Transform, g_Cam);
 
 	SpaceInvaders::SpaceInvadersFSM fsm = SpaceInvaders::GetFSM();
 
@@ -162,7 +157,6 @@ int main()
 			auto viewport              = viewports::GetFullscreenViewport(init.m_Window.m_Window);
 			g_Cam.m_ViewportDimensions = viewport.m_Size;
 			controller.Update(g_Cam, CAST(init.m_DeltaTime, f32));
-			g_MVP = GetMVP(g_Transform, g_Cam);
 
 			for (auto& drawable : drawables)
 			{
@@ -224,7 +218,6 @@ int main()
 		static char debug_text[512] = {0};
 		if (ImGui::Begin("Example (Forward)"))
 		{
-			ImGuiEx::TransformEdit(g_Transform);
 			ImGuiEx::CameraEdit(g_Cam);
 			ImGuiEx::FlyCamControllerEdit(controller);
 			ImGui::InputText("Some Textbox", &debug_text[0], 512);
@@ -233,44 +226,21 @@ int main()
 
 		if (ImGui::Begin("Transform Test"))
 		{
-			if (ImGui::TreeNode("Position"))
-			{
-				auto draw_transform = [&](SpaceInvaders::GameObject* gameObject, const String& label) -> void
-				{
-					if (gameObject == nullptr)
-					{
-						ImGui::Text("Null: ", label.c_str());
-						return;
-					}
-
-					auto position = gameObject->GetPosition();
-
-					float arr[3];
-					arr[0] = position.GetX();
-					arr[1] = position.GetY();
-					arr[2] = position.GetZ();
-
-					if (ImGui::DragFloat3(label.c_str(), arr))
-					{
-						position.SetX(arr[0]);
-						position.SetY(arr[1]);
-						position.SetZ(arr[2]);
-
-						gameObject->SetPosition(position);
-					}
-				};
-
-				draw_transform(g_playerGameObjectPtr, "Player");
-				draw_transform(g_enemyUfoBronzeGameObjectPtr, "Enemy UFO Bronze");
-				draw_transform(g_enemyUfoSilverGameObjectPtr, "Enemy UFO Silver");
-				draw_transform(g_enemyUfoGoldGameObjectPtr, "Enemy UFO Gold");
-
-				ImGui::TreePop();
+			if (g_playerGameObjectPtr) {
+				ImGui::SliderFloat3("Player", &g_playerGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
+			}
+			if (g_enemyUfoBronzeGameObjectPtr) {
+				ImGui::SliderFloat3("Enemy UFO Bronze", &g_enemyUfoBronzeGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
+			}
+			if (g_enemyUfoSilverGameObjectPtr) {
+				ImGui::SliderFloat3("Enemy UFO Silver", &g_enemyUfoSilverGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
+			}
+			if (g_enemyUfoGoldGameObjectPtr) {
+				ImGui::SliderFloat3("Enemy UFO Gold", &g_enemyUfoGoldGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
 			}
 
-			ImGui::End();
 		}
-
+		ImGui::End();
 		if (ImGui::Begin("FSM Test"))
 		{
 			if (ImGui::Button("Start"))

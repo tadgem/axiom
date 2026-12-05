@@ -35,7 +35,7 @@ struct AssetHandle
 
 	bool operator==(const AssetHandle& o) const { return m_AssetType == o.m_AssetType && m_PathHash == o.m_PathHash; }
 
-	bool operator<(const AssetHandle& o) const { return m_AssetType < o.m_AssetType && m_PathHash < o.m_PathHash; }
+	bool operator<(const AssetHandle& o) const { return m_AssetType < o.m_AssetType || m_PathHash < o.m_PathHash; }
 };
 
 /// <summary>

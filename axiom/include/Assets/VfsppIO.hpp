@@ -11,8 +11,8 @@
 
 #include "assimp/IOStream.hpp"
 #include "assimp/IOSystem.hpp"
-#include "vfspp/VirtualFileSystem.hpp"
 #include "vfspp/NativeFileSystem.hpp"
+#include "vfspp/VirtualFileSystem.hpp"
 
 namespace axm
 {

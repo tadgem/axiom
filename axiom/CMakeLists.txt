@@ -27,8 +27,8 @@ set(AXM_SRCS
 target_sources(vku PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/VkuLogging.cpp)
 
 add_library(axiom STATIC
-    ${THIRD_PARTY_DIRS}/imguizmo/ImGuizmo.cpp
-    ${AXM_SRCS}
+        ${THIRD_PARTY_DIRS}/imguizmo/ImGuizmo.cpp
+        ${AXM_SRCS}
 )
 
 target_link_libraries(axiom PUBLIC
@@ -54,7 +54,7 @@ set(AXIOM_INCLUDES
         ${SUBMODULE_DIRS}/vfspp/include)
 
 target_include_directories(axiom PUBLIC
-    ${AXIOM_INCLUDES}
+        ${AXIOM_INCLUDES}
 )
 
 # Enable multithreading support for vfspp
@@ -62,4 +62,4 @@ target_compile_definitions(axiom PUBLIC VFSPP_MT_SUPPORT_ENABLED)
 
 if (MSVC)
     target_compile_options(axiom PRIVATE /bigobj)
-endif()
+endif ()

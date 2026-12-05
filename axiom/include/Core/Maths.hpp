@@ -2,6 +2,8 @@
 #include <Jolt/Jolt.h>
 
 #include "Core/Prim.hpp"
+#include "Jolt/Geometry/AABox.h"
+#include "Jolt/Geometry/Sphere.h"
 #include "Jolt/Math/Float2.h"
 #include "Jolt/Math/Float3.h"
 #include "Jolt/Math/Float4.h"
@@ -10,8 +12,6 @@
 #include "Jolt/Math/Vec3.h"
 #include "Jolt/Math/Vec4.h"
 #include "Jolt/Math/Vector.h"
-#include "Jolt/Geometry/Sphere.h"
-#include "Jolt/Geometry/AABox.h"
 
 namespace axm::aml
 {

@@ -60,6 +60,17 @@ target_include_directories(axiom PUBLIC
 # Enable multithreading support for vfspp
 target_compile_definitions(axiom PUBLIC VFSPP_MT_SUPPORT_ENABLED)
 
+# Compiler Specific Config
+# for some reason stacktrace is not linked as a standard library...
+if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    if (CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14)
+        target_link_libraries(axiom PUBLIC stdc++exp)
+    else ()
+        target_link_libraries(axiom PUBLIC stdc++_libbacktrace)
+    endif ()
+endif ()
+
+
 if (MSVC)
     target_compile_options(axiom PRIVATE /bigobj)
 endif ()

@@ -1,5 +1,5 @@
 #pragma once
-#include "SpaceInvaders/GameState.hpp"
+#include "SpaceInvaders/App.hpp"
 namespace SpaceInvaders
 {
 	using namespace axm;

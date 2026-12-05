@@ -26,25 +26,9 @@ int main()
 {
 	const Timer initTimer = {};
 
-	AxiomEngine init      = AxiomEngine::Init();
-	AXM_ASSERT(init.m_OK, "Failed to start AXIOM");
+	SpaceInvaders::Game game = SpaceInvaders::CreateGame();
 
-	vku::VkState& vk                 = init.m_Renderer.m_GPU->m_VK;
-
-	SpaceInvaders::SpaceInvadersFSM fsm = SpaceInvaders::GetFSM();
-
-
-	vku::VertexDescription  vertDesc = vertex::PosNormalUV::GetVertexDescription(vk);
-
-	Shader                  cube(vk, "resources/shaders/cube.vert", "resources/shaders/cube.frag");
-
-	vku::RasterizationState rasterState = vku::defaults::DefaultRasterState;
-	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(
-            vk, cube, vertDesc, rasterState, vk.m_SwapchainImageRenderPass, vk.m_SwapChainImageExtent, 1);
-
-	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
-	AXM_LOG("Init took {} ms", msInitTime);
-	AXM_LOG("Starting Axiom Main Loop");
+	vku::VkState& vk = game.m_Engine.m_Renderer.m_GPU->m_VK;
 
 	auto drawables = DynArray<SpaceInvaders::Drawable>{};
 	drawables.reserve(16);
@@ -64,7 +48,7 @@ int main()
 											  .m_Handle;
 		}
 
-		drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
+		drawable.m_Material = vku::Material::Create(vk, game.m_Shader.m_Program);
 		drawable.m_Material.CreateBuffer(vk, 0, 0);
 		drawables.push_back(std::move(drawable));
 
@@ -127,42 +111,42 @@ int main()
 		}
 	};
 
-	init.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOBronze.glb", AssetType::Model, [&](Asset* asset)
+	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOBronze.glb", AssetType::Model, [&](Asset* asset)
 	{
 		AXM_LOG("Bronze UFO Game Object Created");
 		g_enemyUfoBronzeGameObjectPtr = create_game_object(asset);
 	});
-	init.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOSilver.glb", AssetType::Model, [&](Asset* asset)
+	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOSilver.glb", AssetType::Model, [&](Asset* asset)
 	{
 		AXM_LOG("Silver UFO Game Object Created");
 		g_enemyUfoSilverGameObjectPtr = create_game_object(asset);
 	});
-	init.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOGold.glb", AssetType::Model, [&](Asset* asset)
+	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOGold.glb", AssetType::Model, [&](Asset* asset)
 	{
 		AXM_LOG("Gold UFO Game Object Created");
 		g_enemyUfoGoldGameObjectPtr = create_game_object(asset);
 	});
-	init.m_AssetManager.LoadAsset("/models/space_invaders/PlayerShip.glb", AssetType::Model, [&](Asset* asset)
+	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/PlayerShip.glb", AssetType::Model, [&](Asset* asset)
 	{
 		AXM_LOG("Player Game Object Created");
 		g_playerGameObjectPtr = create_game_object(asset);
 	});
 
-	FlyCamController controller(init.m_Input, init.m_Window);
+	FlyCamController controller(game.m_Engine.m_Input, game.m_Engine.m_Window);
 
-	while (init.m_Running)
+	while (game.m_Engine.m_Running)
 	{
-		if (init.PreFrame())
+		if (game.m_Engine.PreFrame())
 		{
-			auto viewport              = viewports::GetFullscreenViewport(init.m_Window.m_Window);
+			auto viewport              = viewports::GetFullscreenViewport(game.m_Engine.m_Window.m_Window);
 			g_Cam.m_ViewportDimensions = viewport.m_Size;
-			controller.Update(g_Cam, CAST(init.m_DeltaTime, f32));
+			controller.Update(g_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
 
 			for (auto& drawable : drawables)
 			{
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
-					if (const auto asset = init.m_AssetManager.GetAsset(drawable.m_TextureAsset))
+					if (const auto asset = game.m_Engine.m_AssetManager.GetAsset(drawable.m_TextureAsset))
 					{
 						drawable.m_Texture = &dynamic_cast<TextureAsset*>(asset)->m_Data;
 					}
@@ -181,13 +165,13 @@ int main()
 			        {
 				        vku::render_passes::BeginSwapchainRenderPass(vk, cmd);
 
-				        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline.m_Pipeline);
+				        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, game.m_Pipeline.m_Pipeline);
 
 				        for (auto& drawable : drawables)
 				        {
 					        vkCmdBindDescriptorSets(cmd,
 					                                VK_PIPELINE_BIND_POINT_GRAPHICS,
-					                                pipeline.m_PipelineLayout,
+					                                game.m_Pipeline.m_PipelineLayout,
 					                                0,
 					                                1,
 					                                &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
@@ -196,29 +180,29 @@ int main()
 					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
 				        }
 
-				        auto      nvg     = init.m_Renderer.m_GPU->m_VK.m_NanoVG;
-				        const f32 width   = CAST(init.m_Window.m_Width, f32);
-				        const f32 height  = CAST(init.m_Window.m_Height, f32);
+			        	auto      nvg     = game.m_Engine.m_Renderer.m_GPU->m_VK.m_NanoVG;
+						const f32 width   = CAST(game.m_Engine.m_Window.m_Width, f32);
+						const f32 height  = CAST(game.m_Engine.m_Window.m_Height, f32);
 
-				        NVGpaint  bgPaint = nvgRadialGradient(nvg,
-                                                             width * 0.5f,
-                                                             height * 0.5f,
-                                                             width * 0.2f,
-                                                             width * 0.7f,
-                                                             nvgRGBA(25, 30, 44, 128),
-                                                             nvgRGBA(10, 12, 18, 128));
+						NVGpaint  bgPaint = nvgRadialGradient(nvg,
+															 width * 0.5f,
+															 height * 0.5f,
+															 width * 0.2f,
+															 width * 0.7f,
+															 nvgRGBA(25, 30, 44, 128),
+															 nvgRGBA(10, 12, 18, 128));
 
-			        	nvgBeginPath(nvg);
+						nvgBeginPath(nvg);
 						nvgRoundedRect(nvg, width / 2.0, height/ 2.0, 200, 200, 3.0f);
 						nvgFillPaint(nvg, bgPaint);
-			        	nvgFill(nvg);
-				        nvgEndFrame(nvg);
+						nvgFill(nvg);
+						nvgEndFrame(nvg);
 
 				        vkCmdEndRenderPass(cmd);
 			        });
 		}
 
-		profiler::ProfilerImGuiWindow(init);
+		profiler::ProfilerImGuiWindow(game.m_Engine);
 
 		static char debug_text[512] = {0};
 		if (ImGui::Begin("Example (Forward)"))
@@ -250,25 +234,24 @@ int main()
 		{
 			if (ImGui::Button("Start"))
 			{
-				fsm.ExternalTrigger(SpaceInvaders::Trigger::Start);
+				game.m_GameFSM.ExternalTrigger(SpaceInvaders::Trigger::Start);
 			}
 			ImGui::SameLine();
 			if (ImGui::Button("Die"))
 			{
-				fsm.ExternalTrigger(SpaceInvaders::Trigger::Die);
+				game.m_GameFSM.ExternalTrigger(SpaceInvaders::Trigger::Die);
 			}
 			ImGui::Separator();
-			fsm.Update();
+			game.m_GameFSM.Update();
 		}
 		ImGui::End();
 
-		init.PostFrame();
+		game.m_Engine.PostFrame();
 	}
 	for (auto& drawable : drawables)
 	{
-		drawable.m_Material.Free(init.m_Renderer.m_GPU->m_VK);
+		drawable.m_Material.Free(game.m_Engine.m_Renderer.m_GPU->m_VK);
 	}
 	drawables.clear();
-	pipeline.Free(init.m_Renderer.m_GPU->m_VK);
-	cube.Free(init.m_Renderer.m_GPU->m_VK);
+	game.Free();
 }

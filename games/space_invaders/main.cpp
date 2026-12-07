@@ -10,19 +10,40 @@ AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
 
 using namespace axm;
 
-static SpaceInvaders::GameObject* g_playerGameObjectPtr;
-static SpaceInvaders::GameObject* g_enemyUfoBronzeGameObjectPtr;
-static SpaceInvaders::GameObject* g_enemyUfoSilverGameObjectPtr;
-static SpaceInvaders::GameObject* g_enemyUfoGoldGameObjectPtr;
-
 static aml::Mat44 GetMVP(const Transform& trans, const Camera& cam)
 {
 	return cam.GetViewProjectionMatrix() * trans.GetModelMatrix();
 }
 
+// TODO: Have a compiler flag to ensure we don't include debug code for release
+struct Debug
+{
+	bool m_FlyCamEnabled = false;
+};
+
+class GameCamController
+{
+public:
+	GameCamController(const aml::Vec3& m_position, const aml::Vec3& m_rotation)
+	    : m_Position(m_position), m_Euler(m_rotation)
+	{}
+
+	// TODO: Add support to cut between different cameras and animate them over time
+	void Update(Camera& cam, f32 deltaTime)
+	{
+		cam.m_Transform.m_Position = m_Position;
+		cam.m_Transform.m_Euler = m_Euler;
+	}
+private:
+	aml::Vec3 m_Position = aml::Vec3::sZero();
+	aml::Vec3 m_Euler = aml::Vec3::sZero();
+};
+
 int main()
 {
 	SpaceInvaders::Game game = SpaceInvaders::CreateGame();
+
+	Debug debug;
 
 	vku::VkState& vk = game.m_Engine.m_Renderer.m_GPU->m_VK;
 
@@ -107,28 +128,75 @@ int main()
 		}
 	};
 
+	Asset* enemyUfoBronzeAsset = nullptr;
+	Asset* enemyUfoSilverAsset = nullptr;
+	Asset* enemyUfoGoldAsset = nullptr;
+	Asset* playerAsset = nullptr;
+
 	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOBronze.glb", AssetType::Model, [&](Asset* asset)
 	{
-		AXM_LOG("Bronze UFO Game Object Created");
-		g_enemyUfoBronzeGameObjectPtr = create_game_object(asset);
+		AXM_LOG("Bronze UFO Asset Loaded");
+		enemyUfoBronzeAsset = asset;
 	});
 	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOSilver.glb", AssetType::Model, [&](Asset* asset)
 	{
-		AXM_LOG("Silver UFO Game Object Created");
-		g_enemyUfoSilverGameObjectPtr = create_game_object(asset);
+		AXM_LOG("Silver UFO Asset Loaded");
+		enemyUfoSilverAsset = asset;
 	});
 	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOGold.glb", AssetType::Model, [&](Asset* asset)
 	{
-		AXM_LOG("Gold UFO Game Object Created");
-		g_enemyUfoGoldGameObjectPtr = create_game_object(asset);
+		AXM_LOG("Gold UFO Asset Loaded");
+		enemyUfoGoldAsset = asset;
 	});
 	game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/PlayerShip.glb", AssetType::Model, [&](Asset* asset)
 	{
-		AXM_LOG("Player Game Object Created");
-		g_playerGameObjectPtr = create_game_object(asset);
+		AXM_LOG("Player Asset Loaded");
+		playerAsset = asset;
 	});
 
 	FlyCamController flyCamController = FlyCamController(game.m_Engine.m_Input, game.m_Engine.m_Window);
+	GameCamController gameCamController = GameCamController(aml::Vec3(0.0f, 21.205, 80.0f), aml::Vec3(0.0f, 0.0f, 0.0f));
+
+	AXM_LOG("Waiting for all assets to load")
+	game.m_Engine.m_AssetManager.WaitAllAssets();
+	AXM_LOG("All assets loaded")
+
+	AXM_LOG("Initializing scene")
+
+	DynArray<SpaceInvaders::GameObject*> gameObjects = {};
+	gameObjects.reserve(128);
+
+	SpaceInvaders::GameObject* playerGameObject = create_game_object(playerAsset);
+
+	playerGameObject->m_Drawable->m_Transform.m_Position = aml::Vec3(0.0f, 0.0f, 0.0);
+	playerGameObject->m_Drawable->m_Transform.m_Euler = aml::Vec3(90.0f, 0.0f, 0.0);
+
+	gameObjects.push_back(playerGameObject);
+
+	auto create_enemy_row = [&](float height, Asset* asset)
+	{
+		height += 8.0f;
+
+		for (size_t x = 0; x < 16; ++x)
+		{
+			aml::Vec3 origin = aml::Vec3(-55.5f, height, 0.0f);
+
+			aml::Vec3 spawnPosition = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
+
+			SpaceInvaders::GameObject* ufoGameObject = create_game_object(enemyUfoBronzeAsset);
+
+			ufoGameObject->m_Drawable->m_Transform.m_Position = spawnPosition;
+			ufoGameObject->m_Drawable->m_Transform.m_Euler = aml::Vec3(20.0f, 0.0f, 0.0f);
+
+			gameObjects.push_back(ufoGameObject);
+		}
+	};
+
+	create_enemy_row(4.0f, enemyUfoBronzeAsset);
+	create_enemy_row(8.0f, enemyUfoBronzeAsset);
+	create_enemy_row(12.0f, enemyUfoSilverAsset);
+	create_enemy_row(16.0f, enemyUfoSilverAsset);
+	create_enemy_row(20.0f, enemyUfoGoldAsset);
 
 	while (game.m_Engine.m_Running)
 	{
@@ -137,7 +205,14 @@ int main()
 			auto viewport              = viewports::GetFullscreenViewport(game.m_Engine.m_Window.m_Window);
 			game.m_Cam.m_ViewportDimensions = viewport.m_Size;
 
-			flyCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
+			if (debug.m_FlyCamEnabled)
+			{
+				flyCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
+			}
+			else
+			{
+				gameCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
+			}
 
 			for (auto& drawable : drawables)
 			{
@@ -207,26 +282,10 @@ int main()
 			ImGuiEx::CameraEdit(game.m_Cam);
 			ImGuiEx::FlyCamControllerEdit(flyCamController);
 			ImGui::InputText("Some Textbox", &debug_text[0], 512);
+			ImGui::Checkbox("Enable FlyCam", &debug.m_FlyCamEnabled);
 		}
 		ImGui::End();
 
-		if (ImGui::Begin("Transform Test"))
-		{
-			if (g_playerGameObjectPtr) {
-				ImGui::SliderFloat3("Player", &g_playerGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
-			}
-			if (g_enemyUfoBronzeGameObjectPtr) {
-				ImGui::SliderFloat3("Enemy UFO Bronze", &g_enemyUfoBronzeGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
-			}
-			if (g_enemyUfoSilverGameObjectPtr) {
-				ImGui::SliderFloat3("Enemy UFO Silver", &g_enemyUfoSilverGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
-			}
-			if (g_enemyUfoGoldGameObjectPtr) {
-				ImGui::SliderFloat3("Enemy UFO Gold", &g_enemyUfoGoldGameObjectPtr->m_Drawable->m_Transform.m_Position.mF32[0], -10.0f, 10.0f);
-			}
-
-		}
-		ImGui::End();
 		if (ImGui::Begin("FSM Test"))
 		{
 			if (ImGui::Button("Start"))
@@ -245,6 +304,9 @@ int main()
 
 		game.m_Engine.PostFrame();
 	}
+
+	AXM_LOG("Engine no longer running")
+
 	for (auto& drawable : drawables)
 	{
 		drawable.m_Material.Free(game.m_Engine.m_Renderer.m_GPU->m_VK);

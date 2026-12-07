@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Profile.hpp"
 #include "Assets/Model.hpp"
 #include "Assets/TextureAsset.hpp"
 #include "Core/Alloc.hpp"
@@ -11,7 +12,6 @@
 #include "Core/JSON.hpp"
 #include "Core/Maths.hpp"
 #include "Core/Prim.hpp"
-#include "Core/Profile.hpp"
 #include "Core/STL.hpp"
 #include "Core/Timer.hpp"
 #include "Core/Utils.hpp"

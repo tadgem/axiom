@@ -10,8 +10,6 @@ AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
 
 using namespace axm;
 
-static Camera     g_Cam;
-
 static SpaceInvaders::GameObject* g_playerGameObjectPtr;
 static SpaceInvaders::GameObject* g_enemyUfoBronzeGameObjectPtr;
 static SpaceInvaders::GameObject* g_enemyUfoSilverGameObjectPtr;
@@ -24,14 +22,12 @@ static aml::Mat44 GetMVP(const Transform& trans, const Camera& cam)
 
 int main()
 {
-	const Timer initTimer = {};
-
 	SpaceInvaders::Game game = SpaceInvaders::CreateGame();
 
 	vku::VkState& vk = game.m_Engine.m_Renderer.m_GPU->m_VK;
 
 	auto drawables = DynArray<SpaceInvaders::Drawable>{};
-	drawables.reserve(16);
+	drawables.reserve(16); // TODO: Have a max num drawables in the array? Or make it possible for the array to resize without pointers losing reference to it.
 
 	auto create_drawable = [&](const ModelAsset* model) -> SpaceInvaders::Drawable*
 	{
@@ -132,15 +128,16 @@ int main()
 		g_playerGameObjectPtr = create_game_object(asset);
 	});
 
-	FlyCamController controller(game.m_Engine.m_Input, game.m_Engine.m_Window);
+	FlyCamController flyCamController = FlyCamController(game.m_Engine.m_Input, game.m_Engine.m_Window);
 
 	while (game.m_Engine.m_Running)
 	{
 		if (game.m_Engine.PreFrame())
 		{
 			auto viewport              = viewports::GetFullscreenViewport(game.m_Engine.m_Window.m_Window);
-			g_Cam.m_ViewportDimensions = viewport.m_Size;
-			controller.Update(g_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
+			game.m_Cam.m_ViewportDimensions = viewport.m_Size;
+
+			flyCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
 
 			for (auto& drawable : drawables)
 			{
@@ -152,7 +149,7 @@ int main()
 					}
 				}
 
-				drawable.m_Material.SetBuffer(vk.m_CurrentFrameIndex, 0, 0, GetMVP(drawable.m_Transform, g_Cam));
+				drawable.m_Material.SetBuffer(vk.m_CurrentFrameIndex, 0, 0, GetMVP(drawable.m_Transform, game.m_Cam));
 				if (drawable.m_Texture)
 				{
 					drawable.m_Material.SetSampler(vk, "diffuse", drawable.m_Texture->m_Texture);
@@ -207,8 +204,8 @@ int main()
 		static char debug_text[512] = {0};
 		if (ImGui::Begin("Example (Forward)"))
 		{
-			ImGuiEx::CameraEdit(g_Cam);
-			ImGuiEx::FlyCamControllerEdit(controller);
+			ImGuiEx::CameraEdit(game.m_Cam);
+			ImGuiEx::FlyCamControllerEdit(flyCamController);
 			ImGui::InputText("Some Textbox", &debug_text[0], 512);
 		}
 		ImGui::End();

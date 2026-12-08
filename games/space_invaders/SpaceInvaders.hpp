@@ -35,8 +35,26 @@ namespace SpaceInvaders
 
 	class Player : public GameObject
 	{
+    public:
+    	void UpdatePlayerMovementInput(f32 deltaTime, const Input& input)
+    	{
+    		static constexpr f32 PLAYER_MOVE_SPEED_METERS    = 30.0f;
+    		static constexpr f32 PLAYER_MOVE_BOUNDS_METERS_X = 55.0f;
 
-	};
+    		if (input.IsKeyDown(Keycode::LEFT) || input.IsKeyDown(Keycode::A))
+    		{
+    			m_Drawable->m_Transform.m_Position += aml::Vec3(-PLAYER_MOVE_SPEED_METERS * deltaTime, 0.0f, 0.0f);
+    		}
+    		else if (input.IsKeyDown(Keycode::RIGHT) || input.IsKeyDown(Keycode::D))
+    		{
+    			m_Drawable->m_Transform.m_Position += aml::Vec3(PLAYER_MOVE_SPEED_METERS * deltaTime, 0.0f, 0.0f);
+    		}
+
+    		m_Drawable->m_Transform.m_Position = JPH::Vec3::sClamp(m_Drawable->m_Transform.m_Position,
+																	JPH::Vec3(-PLAYER_MOVE_BOUNDS_METERS_X, -100.0f, -100.0f),
+																	JPH::Vec3(PLAYER_MOVE_BOUNDS_METERS_X, 100.0f, 100.0f));
+    	}
+    };
 
 	class Enemy : public GameObject
 	{

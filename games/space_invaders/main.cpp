@@ -39,6 +39,8 @@ private:
 	aml::Vec3 m_Euler = aml::Vec3::sZero();
 };
 
+SpaceInvaders::Player* g_playerPtr = nullptr;
+
 int main()
 {
 	SpaceInvaders::Game game = SpaceInvaders::CreateGame();
@@ -48,7 +50,7 @@ int main()
 	vku::VkState& vk = game.m_Engine.m_Renderer.m_GPU->m_VK;
 
 	auto drawables = DynArray<SpaceInvaders::Drawable>{};
-	drawables.reserve(16); // TODO: Have a max num drawables in the array? Or make it possible for the array to resize without pointers losing reference to it.
+	drawables.reserve(256); // TODO: Have a max num drawables in the array? Or make it possible for the array to resize without pointers losing reference to it.
 
 	auto create_drawable = [&](const ModelAsset* model) -> SpaceInvaders::Drawable*
 	{
@@ -171,6 +173,8 @@ int main()
 	playerGameObject->m_Drawable->m_Transform.m_Position = aml::Vec3(0.0f, 0.0f, 0.0);
 	playerGameObject->m_Drawable->m_Transform.m_Euler = aml::Vec3(90.0f, 0.0f, 0.0);
 
+	g_playerPtr = CAST(playerGameObject, SpaceInvaders::Player*);
+
 	gameObjects.push_back(playerGameObject);
 
 	auto create_enemy_row = [&](float height, Asset* asset)
@@ -183,12 +187,12 @@ int main()
 
 			aml::Vec3 spawnPosition = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
 
-			SpaceInvaders::GameObject* ufoGameObject = create_game_object(enemyUfoBronzeAsset);
+			SpaceInvaders::GameObject* enemyGameObject = create_game_object(asset);
 
-			ufoGameObject->m_Drawable->m_Transform.m_Position = spawnPosition;
-			ufoGameObject->m_Drawable->m_Transform.m_Euler = aml::Vec3(20.0f, 0.0f, 0.0f);
+			enemyGameObject->m_Drawable->m_Transform.m_Position = spawnPosition;
+			enemyGameObject->m_Drawable->m_Transform.m_Euler = aml::Vec3(20.0f, 0.0f, 0.0f);
 
-			gameObjects.push_back(ufoGameObject);
+			gameObjects.push_back(enemyGameObject);
 		}
 	};
 
@@ -212,6 +216,11 @@ int main()
 			else
 			{
 				gameCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
+			}
+
+			if (!debug.m_FlyCamEnabled)
+			{
+				g_playerPtr->UpdatePlayerMovementInput(CAST(game.m_Engine.m_DeltaTime, f32), game.m_Engine.m_Input);
 			}
 
 			for (auto& drawable : drawables)

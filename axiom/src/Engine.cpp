@@ -152,7 +152,8 @@ void axm::AxiomEngine::PostFrame()
 
 	m_Renderer.m_GPU->m_VK.m_Backend->PostFrame(m_Renderer.m_GPU->m_VK);
 
-	m_DeltaTime = m_FrameTimer.ElapsedMillisecondsF();
+	m_FrameTime = m_FrameTimer.ElapsedMillisecondsF();
+	m_DeltaTime = m_FrameTime / 1000.0f; // Don't call m_FrameTimer again to make sure we use the exact same timing value
 
 	AXM_FLUSH_LOG();
 }

@@ -12,9 +12,6 @@ namespace SpaceInvaders
 		Shader				m_Shader;
 		vku::VkPipelineData m_Pipeline;
 
-
-		FlyCamController	m_DebugFlyCam;
-
 		void Free()
 		{
 			m_Pipeline.Free(m_Engine.m_Renderer.m_GPU->m_VK);
@@ -48,10 +45,7 @@ namespace SpaceInvaders
 			.m_GameFSM = fsm,
 			.m_Cam = {},
 			.m_Shader = main_shader,
-			.m_Pipeline = pipeline,
-			.m_DebugFlyCam = FlyCamController(init.m_Input, init.m_Window)
+			.m_Pipeline = pipeline
 		};
 	}
-
-
 }

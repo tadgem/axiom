@@ -17,6 +17,7 @@ public:
 	bool                             m_OK      = false;
 	bool                             m_Running = true;
 	Timer                            m_FrameTimer;
+	f64                              m_FrameTime = 0.0;
 	f64                              m_DeltaTime = 0.0;
 
 	Unique<vfspp::VirtualFileSystem> m_FileSystem;

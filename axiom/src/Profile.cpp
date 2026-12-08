@@ -91,6 +91,182 @@ struct CompareItemsFromMap
 	}
 };
 
+static constexpr int NUM_FRAME_TIME_PROFILER_SAMPLES = 512;
+
+void ImGuiFrameTimeStats(f32 frameTime)
+{
+	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
+	static int iCurrentSample = 0;
+	static int iNumSamples = 0;
+	static int iSampleOffset = 0;
+	static f32 fMaxFrameTimeValue = 0;
+	static int iMaxFrameSampleRecalc = 0;
+
+	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iCurrentSample++;
+	}
+	else
+	{
+		iCurrentSample = 0;
+	}
+
+	if (iNumSamples < NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iNumSamples++;
+	}
+
+	if (iNumSamples == NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iSampleOffset++;
+	}
+
+	if (frameTime > fMaxFrameTimeValue)
+	{
+		fMaxFrameTimeValue = frameTime;
+		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
+	}
+
+	if (iMaxFrameSampleRecalc == 0)
+	{
+		fMaxFrameTimeValue = 0;
+
+		for (int i = 0; i < iNumSamples; ++i)
+		{
+			if (samples[i] > fMaxFrameTimeValue)
+			{
+				fMaxFrameTimeValue = samples[i];
+				iMaxFrameSampleRecalc = i + iSampleOffset;
+			}
+		}
+	}
+
+	if (iMaxFrameSampleRecalc > 0)
+	{
+		iMaxFrameSampleRecalc--;
+	}
+
+	samples[iCurrentSample] = frameTime;
+
+	ImGui::PlotHistogram("Frame Time (ms)", &samples[0], iNumSamples, iSampleOffset, 0, 0, fMaxFrameTimeValue);
+}
+
+void ImGuiDeltaTimeStats(f32 fps)
+{
+	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
+	static int iCurrentSample = 0;
+	static int iNumSamples = 0;
+	static int iSampleOffset = 0;
+	static f32 fMaxDeltaTimeValue = 0;
+	static int iMaxFrameSampleRecalc = 0;
+
+	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iCurrentSample++;
+	}
+	else
+	{
+		iCurrentSample = 0;
+	}
+
+	if (iNumSamples < NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iNumSamples++;
+	}
+
+	if (iNumSamples == NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iSampleOffset++;
+	}
+
+	if (fps > fMaxDeltaTimeValue)
+	{
+		fMaxDeltaTimeValue = fps;
+		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
+	}
+
+	if (iMaxFrameSampleRecalc == 0)
+	{
+		fMaxDeltaTimeValue = 0;
+
+		for (int i = 0; i < iNumSamples; ++i)
+		{
+			if (samples[i] > fMaxDeltaTimeValue)
+			{
+				fMaxDeltaTimeValue = samples[i];
+				iMaxFrameSampleRecalc = i + iSampleOffset;
+			}
+		}
+	}
+
+	if (iMaxFrameSampleRecalc > 0)
+	{
+		iMaxFrameSampleRecalc--;
+	}
+
+	samples[iCurrentSample] = fps;
+
+	ImGui::PlotHistogram("Delta Time (s)", &samples[0], iNumSamples, iSampleOffset, 0, 0, fMaxDeltaTimeValue);
+}
+
+void ImGuiFramesPerSecondTimeStats(f32 fps)
+{
+	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
+	static int iCurrentSample = 0;
+	static int iNumSamples = 0;
+	static int iSampleOffset = 0;
+	static f32 fMaxFpsValue = 0;
+	static int iMaxFrameSampleRecalc = 0;
+
+	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iCurrentSample++;
+	}
+	else
+	{
+		iCurrentSample = 0;
+	}
+
+	if (iNumSamples < NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iNumSamples++;
+	}
+
+	if (iNumSamples == NUM_FRAME_TIME_PROFILER_SAMPLES)
+	{
+		iSampleOffset++;
+	}
+
+	if (fps > fMaxFpsValue)
+	{
+		fMaxFpsValue = fps;
+		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
+	}
+
+	if (iMaxFrameSampleRecalc == 0)
+	{
+		fMaxFpsValue = 0;
+
+		for (int i = 0; i < iNumSamples; ++i)
+		{
+			if (samples[i] > fMaxFpsValue)
+			{
+				fMaxFpsValue = samples[i];
+				iMaxFrameSampleRecalc = i + iSampleOffset;
+			}
+		}
+	}
+
+	if (iMaxFrameSampleRecalc > 0)
+	{
+		iMaxFrameSampleRecalc--;
+	}
+
+	samples[iCurrentSample] = fps;
+
+	ImGui::PlotHistogram("FPS", &samples[0], iNumSamples, iSampleOffset, 0, 0, fMaxFpsValue);
+}
+
 void ImGuiMemoryStats()
 {
 	size_t elapsed, user_elapsed, system_elapsed, current_rss, peak_rss, current_committed_bytes, peak_committed_bytes,
@@ -131,7 +307,15 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 
 	ImGui::Begin("Axiom Profiler Stats");
 
-	ImGui::Text("Frame Time : %.2f, FPS : %.2f", e.m_DeltaTime, 1000.0 / e.m_DeltaTime);
+	f32 deltaTime = CAST(e.m_DeltaTime, f32);
+	f32 frameTime = CAST(e.m_FrameTime, f32);
+	f32 framesPerSecond = CAST(1000.0f / e.m_FrameTime, f32);
+
+	ImGui::Text("Delta Time : %.2f s, Frame Time : %.2f ms, FPS : %.2f", deltaTime, frameTime, framesPerSecond);
+
+	ImGuiDeltaTimeStats(deltaTime);
+	ImGuiFrameTimeStats(frameTime);
+
 	ImGuiMemoryStats();
 
 	if (ImGui::BeginTable("Axiom Profiler Stats", 5, flags))

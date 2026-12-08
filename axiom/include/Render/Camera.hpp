@@ -38,7 +38,7 @@ public:
 	const Input&  m_Input;
 	const Window& m_Window;
 
-	f32           m_MovementSpeed = 0.1f;
+	f32           m_MovementSpeed = 30.0f;
 	f32           m_RotationSpeed = 110.0f;
 
 	FlyCamController(const Input& input, const Window& window);

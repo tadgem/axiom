@@ -93,13 +93,13 @@ struct CompareItemsFromMap
 
 static constexpr int NUM_FRAME_TIME_PROFILER_SAMPLES = 512;
 
-void ImGuiFrameTimeStats(f32 frameTime)
+void                 ImGuiFrameTimeStats(f32 frameTime)
 {
 	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
-	static int iCurrentSample = 0;
-	static int iNumSamples = 0;
-	static int iSampleOffset = 0;
-	static f32 fMaxFrameTimeValue = 0;
+	static int iCurrentSample        = 0;
+	static int iNumSamples           = 0;
+	static int iSampleOffset         = 0;
+	static f32 fMaxFrameTimeValue    = 0;
 	static int iMaxFrameSampleRecalc = 0;
 
 	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
@@ -123,7 +123,7 @@ void ImGuiFrameTimeStats(f32 frameTime)
 
 	if (frameTime > fMaxFrameTimeValue)
 	{
-		fMaxFrameTimeValue = frameTime;
+		fMaxFrameTimeValue    = frameTime;
 		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
 	}
 
@@ -135,7 +135,7 @@ void ImGuiFrameTimeStats(f32 frameTime)
 		{
 			if (samples[i] > fMaxFrameTimeValue)
 			{
-				fMaxFrameTimeValue = samples[i];
+				fMaxFrameTimeValue    = samples[i];
 				iMaxFrameSampleRecalc = i + iSampleOffset;
 			}
 		}
@@ -154,10 +154,10 @@ void ImGuiFrameTimeStats(f32 frameTime)
 void ImGuiDeltaTimeStats(f32 fps)
 {
 	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
-	static int iCurrentSample = 0;
-	static int iNumSamples = 0;
-	static int iSampleOffset = 0;
-	static f32 fMaxDeltaTimeValue = 0;
+	static int iCurrentSample        = 0;
+	static int iNumSamples           = 0;
+	static int iSampleOffset         = 0;
+	static f32 fMaxDeltaTimeValue    = 0;
 	static int iMaxFrameSampleRecalc = 0;
 
 	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
@@ -181,7 +181,7 @@ void ImGuiDeltaTimeStats(f32 fps)
 
 	if (fps > fMaxDeltaTimeValue)
 	{
-		fMaxDeltaTimeValue = fps;
+		fMaxDeltaTimeValue    = fps;
 		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
 	}
 
@@ -193,7 +193,7 @@ void ImGuiDeltaTimeStats(f32 fps)
 		{
 			if (samples[i] > fMaxDeltaTimeValue)
 			{
-				fMaxDeltaTimeValue = samples[i];
+				fMaxDeltaTimeValue    = samples[i];
 				iMaxFrameSampleRecalc = i + iSampleOffset;
 			}
 		}
@@ -206,16 +206,16 @@ void ImGuiDeltaTimeStats(f32 fps)
 
 	samples[iCurrentSample] = fps;
 
-	ImGui::PlotHistogram("Delta Time (s)", &samples[0], iNumSamples, iSampleOffset, 0, 0, fMaxDeltaTimeValue);
+	ImGui::PlotLines("Delta Time (ms)", &samples[0], iNumSamples, iSampleOffset, "Frametime (ms)");
 }
 
 void ImGuiFramesPerSecondTimeStats(f32 fps)
 {
 	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
-	static int iCurrentSample = 0;
-	static int iNumSamples = 0;
-	static int iSampleOffset = 0;
-	static f32 fMaxFpsValue = 0;
+	static int iCurrentSample        = 0;
+	static int iNumSamples           = 0;
+	static int iSampleOffset         = 0;
+	static f32 fMaxFpsValue          = 0;
 	static int iMaxFrameSampleRecalc = 0;
 
 	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
@@ -239,7 +239,7 @@ void ImGuiFramesPerSecondTimeStats(f32 fps)
 
 	if (fps > fMaxFpsValue)
 	{
-		fMaxFpsValue = fps;
+		fMaxFpsValue          = fps;
 		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
 	}
 
@@ -251,7 +251,7 @@ void ImGuiFramesPerSecondTimeStats(f32 fps)
 		{
 			if (samples[i] > fMaxFpsValue)
 			{
-				fMaxFpsValue = samples[i];
+				fMaxFpsValue          = samples[i];
 				iMaxFrameSampleRecalc = i + iSampleOffset;
 			}
 		}
@@ -264,7 +264,7 @@ void ImGuiFramesPerSecondTimeStats(f32 fps)
 
 	samples[iCurrentSample] = fps;
 
-	ImGui::PlotHistogram("FPS", &samples[0], iNumSamples, iSampleOffset, 0, 0, fMaxFpsValue);
+	ImGui::PlotLines("FPS", &samples[0], iNumSamples, iSampleOffset);
 }
 
 void ImGuiMemoryStats()
@@ -307,8 +307,8 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 
 	ImGui::Begin("Axiom Profiler Stats");
 
-	f32 deltaTime = CAST(e.m_DeltaTime, f32);
-	f32 frameTime = CAST(e.m_FrameTime, f32);
+	f32 deltaTime       = CAST(e.m_DeltaTime, f32);
+	f32 frameTime       = CAST(e.m_FrameTime, f32);
 	f32 framesPerSecond = CAST(1000.0f / e.m_FrameTime, f32);
 
 	ImGui::Text("Delta Time : %.2f s, Frame Time : %.2f ms, FPS : %.2f", deltaTime, frameTime, framesPerSecond);

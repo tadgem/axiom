@@ -47,4 +47,11 @@ public:
 protected:
 	bool p_ShowCursor = true;
 };
+
+// Model Matrix Helper
+inline static aml::Mat44 GetMVP(const Transform& trans, const Camera& cam)
+{
+	return cam.GetViewProjectionMatrix() * trans.GetModelMatrix();
+}
+
 }  // namespace axm

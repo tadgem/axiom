@@ -2,7 +2,7 @@
 #include "Axiom.hpp"
 
 static constexpr bool ENABLE_MEMORY_LOGGING = false;
-static constexpr bool ENABLE_ASSERTIONS = false;
+static constexpr bool ENABLE_ASSERTIONS     = false;
 
 AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
 
@@ -11,12 +11,6 @@ using namespace axm;
 static aml::Mat44 g_MVP;
 static Transform  g_Transform;
 static Camera     g_Cam;
-
-static aml::Mat44 GetMVP(const Transform& trans, const Camera& cam)
-{
-	return cam.GetViewProjectionMatrix() * trans.GetModelMatrix();
-}
-
 namespace
 {
 struct Drawable
@@ -64,8 +58,8 @@ int main()
 			if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
 			{
 				drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-												  .m_TextureMaps[TextureMapType::Diffuse]
-												  .m_Handle;
+				                                  .m_TextureMaps[TextureMapType::Diffuse]
+				                                  .m_Handle;
 			}
 			drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
 			drawable.m_Material.CreateBuffer(vk, 0, 0);
@@ -73,7 +67,7 @@ int main()
 		}
 	};
 
-	init.m_AssetManager.LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model,on_loaded);
+	init.m_AssetManager.LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model, on_loaded);
 	init.m_AssetManager.LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
 
 	FlyCamController controller(init.m_Input, init.m_Window);

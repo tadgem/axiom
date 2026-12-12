@@ -8,7 +8,7 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build static libraries" FORCE)
 
 if (MSVC)
     add_compile_options(/Zc:preprocessor)
-endif()
+endif ()
 
 message("-- Axiom : Configuring build --")
 
@@ -55,6 +55,7 @@ set(THIRD_PARTY_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
 set(SINGLE_HEADER_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/single_headers)
 
 # AXIOM
+set(AXIOM_RESOURCES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/resources)
 add_subdirectory(axiom)
 include(cmake/AxiomUtils.cmake)
 
@@ -64,13 +65,13 @@ include(cmake/AxiomUtils.cmake)
 option(AXIOM_BUILD_TESTS "Build Axiom tests" ${PROJECT_IS_TOP_LEVEL})
 option(AXIOM_BUILD_EXAMPLES "Build Axiom examples" ${PROJECT_IS_TOP_LEVEL})
 
-if(AXIOM_BUILD_TESTS)
-    add_axiom_test(axiom-tests-assets tests/AssetTests.cpp)
-    add_axiom_test(axiom-tests-engine tests/EngineTests.cpp)
-endif()
+if (AXIOM_BUILD_TESTS)
+    add_subdirectory(tests)
+endif ()
 
-if(AXIOM_BUILD_EXAMPLES)
-    add_axiom_example(axiom-example-deferred examples/deferred/main.cpp)
-    add_axiom_example(axiom-example-forward examples/forward/main.cpp)
-    add_axiom_example(axiom-space-invaders games/space_invaders/main.cpp)
-endif()
+if (AXIOM_BUILD_EXAMPLES)
+    add_subdirectory(examples)
+endif ()
+
+add_subdirectory(games/space_invaders)
+

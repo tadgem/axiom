@@ -9,6 +9,7 @@ set(AXM_SRCS
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Input.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Mesh.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/src/MeshECS.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/TransformECS.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Model.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Pipeline.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Profile.cpp
@@ -24,7 +25,7 @@ set(AXM_SRCS
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Window.cpp
 )
 ## Add Axiom logging impl. to VKU
-target_sources(vku PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/VkuLogging.cpp)
+target_sources(vku PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/VkuLogging.cpp)
 
 add_library(axiom STATIC
         ${THIRD_PARTY_DIRS}/imguizmo/ImGuizmo.cpp
@@ -72,5 +73,5 @@ endif ()
 
 
 if (MSVC)
-    target_compile_options(axiom PRIVATE /bigobj)
+    target_compile_options(axiom PUBLIC /bigobj)
 endif ()

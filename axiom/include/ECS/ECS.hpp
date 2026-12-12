@@ -35,6 +35,7 @@ private:
 class ISystem
 {
 public:
+	virtual ~ISystem() {}
 	virtual void InitSystem()                  = 0;
 	virtual void InitScene(Scene& scene)       = 0;
 	virtual void Update(Scene& scene)          = 0;
@@ -51,10 +52,12 @@ private:
 	DynArray<Unique<ISystem>> m_Systems;
 
 public:
-	template <class ISystem, typename... Args>
+	template <typename SystemType, typename... Args>
 	ISystem& AddSystem(Args&&... args)
 	{
-		m_Systems.push_back(MakeUnique<ISystem>(std::forward<Args>(args)...));
+		static_assert(std::is_base_of_v<ISystem, SystemType> && "Type is not a derivative of ISystem");
+		SystemType* sys = AXM_NEW(SystemType, std::forward<Args>(args)...);
+		m_Systems.push_back(Unique<ISystem>(sys));
 
 		return *m_Systems.back().get();
 	}

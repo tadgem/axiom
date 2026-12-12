@@ -7,6 +7,7 @@
 #include "Core/Debug.hpp"
 #include "Core/Profile.hpp"
 #include "Core/Utils.hpp"
+#include "ECS/Defaults.hpp"
 #include "ImGuizmo.h"
 #include "SDL3/SDL.h"
 #include "VkSDL.h"
@@ -76,7 +77,7 @@ axm::AxiomEngine axm::AxiomEngine::Init()
 		return AxiomEngine::BAD();
 	}
 	AddDefaultAssetHandlers(engine);
-
+	AddDefaultECSSystems(engine);
 	AXM_FLUSH_LOG();
 	return engine;
 }
@@ -153,7 +154,8 @@ void axm::AxiomEngine::PostFrame()
 	m_Renderer.m_GPU->m_VK.m_Backend->PostFrame(m_Renderer.m_GPU->m_VK);
 
 	m_FrameTime = m_FrameTimer.ElapsedMillisecondsF();
-	m_DeltaTime = m_FrameTime / 1000.0f; // Don't call m_FrameTimer again to make sure we use the exact same timing value
+	m_DeltaTime =
+	        m_FrameTime / 1000.0f;  // Don't call m_FrameTimer again to make sure we use the exact same timing value
 
 	AXM_FLUSH_LOG();
 }

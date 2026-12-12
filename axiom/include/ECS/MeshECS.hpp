@@ -14,6 +14,8 @@ struct MeshComponent
 class MeshSystem : public ISystem
 {
 public:
+	virtual ~MeshSystem() {}
+
 	void InitSystem() override;
 	void InitScene(Scene& scene) override;
 	void Update(Scene& scene) override;

@@ -58,6 +58,7 @@ axm::AxiomEngine axm::AxiomEngine::Init()
 	}
 	engine.m_Window.m_Window = windowHandle->m_SdlWindow;
 	int width = 0, height = 0;
+	SDL_MaximizeWindow(windowHandle->m_SdlWindow);
 	SDL_GetWindowSizeInPixels(engine.m_Window.m_Window, &width, &height);
 	engine.m_Window.m_Width  = CAST(width, u32);
 	engine.m_Window.m_Height = CAST(height, u32);

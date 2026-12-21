@@ -10,7 +10,7 @@ namespace axm
 enum TextureMapType
 {
 	Unknown = -1,
-	Diffuse,
+	Albedo,
 	Normal,
 	Specular,
 	Metallic,

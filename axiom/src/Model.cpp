@@ -14,7 +14,7 @@ static axm::TextureMapType GetTextureTypeFromAssimp(const aiTextureType& t)
 	{
 		case aiTextureType_DIFFUSE:
 		case aiTextureType_BASE_COLOR:
-			return axm::TextureMapType::Diffuse;
+			return axm::TextureMapType::Albedo;
 		case aiTextureType_NORMALS:
 			return axm::TextureMapType::Normal;
 		case aiTextureType_AMBIENT_OCCLUSION:
@@ -43,7 +43,7 @@ static aiTextureType GetAssimpTextureType(const axm::TextureMapType& t)
 	PROFILE_SCOPE()
 	switch (t)
 	{
-		case axm::TextureMapType::Diffuse:
+		case axm::TextureMapType::Albedo:
 			return aiTextureType_DIFFUSE;
 		case axm::TextureMapType::Normal:
 			return aiTextureType_NORMALS;

@@ -58,7 +58,7 @@ int main()
 			if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
 			{
 				drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-				                                  .m_TextureMaps[TextureMapType::Diffuse]
+				                                  .m_TextureMaps[TextureMapType::Albedo]
 				                                  .m_Handle;
 			}
 			drawable.m_Material = vku::Material::Create(vk, cube.m_Program);

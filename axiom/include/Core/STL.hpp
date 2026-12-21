@@ -8,6 +8,7 @@
 #include <span>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <variant>
 #include <vector>
 
@@ -24,6 +25,9 @@ using DynArray = std::vector<Type, Allocator>;
 
 template <typename Type, size_t N>
 using Array = std::array<Type, N>;
+
+template <typename Type>
+using HashSet = std::unordered_set<Type>;
 
 template <typename Type, size_t Extent = std::dynamic_extent>
 using Span = std::span<Type, Extent>;

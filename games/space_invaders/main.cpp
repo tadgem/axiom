@@ -10,12 +10,6 @@ AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
 
 using namespace axm;
 
-// TODO: Have a compiler flag to ensure we don't include debug code for release
-struct Debug
-{
-	bool m_FlyCamEnabled = false;
-};
-
 class GameCamController
 {
 public:
@@ -39,39 +33,12 @@ SpaceInvaders::Player* g_playerPtr = nullptr;
 
 int                    main()
 {
-	SpaceInvaders::Game game = SpaceInvaders::CreateGame();
+	SpaceInvaders::Game game               = SpaceInvaders::CreateGame();
+	bool                enable_debug       = false;
 
-	Debug               debug;
+	vku::VkState&       vk                 = game.m_Engine.m_Renderer.m_GPU->m_VK;
 
-	vku::VkState&       vk        = game.m_Engine.m_Renderer.m_GPU->m_VK;
-
-	auto                drawables = DynArray<SpaceInvaders::Drawable>{};
-	drawables.reserve(
-	        256);  // TODO: Have a max num drawables in the array? Or make it possible for the array to resize without pointers losing reference to it.
-
-	auto create_drawable = [&](const ModelAsset* model) -> SpaceInvaders::Drawable*
-	{
-		AXM_ASSERT(model->m_Data.m_Meshes.size() == 1, "create_drawable : Model must contain a single mesh.");
-
-		auto                    meshData = model->m_Data.m_Meshes[0];
-
-		SpaceInvaders::Drawable drawable;
-		drawable.m_Mesh = meshData.m_Mesh;
-		if (meshData.m_MaterialIndex < model->m_Data.m_Materials.size() &&
-		    model->m_Data.m_Materials[meshData.m_MaterialIndex].m_TextureMaps.size() > TextureMapType::Diffuse)
-		{
-			drawable.m_TextureAsset =
-			        model->m_Data.m_Materials[meshData.m_MaterialIndex].m_TextureMaps[TextureMapType::Diffuse].m_Handle;
-		}
-
-		drawable.m_Material = vku::Material::Create(vk, game.m_Shader.m_Program);
-		drawable.m_Material.CreateBuffer(vk, 0, 0);
-		drawables.push_back(std::move(drawable));
-
-		return &drawables.back();
-	};
-
-	auto create_game_object = [&](Asset* asset) -> SpaceInvaders::GameObject*
+	auto                create_game_object = [&](Asset* asset) -> SpaceInvaders::GameObject*
 	{
 		const auto* model = dynamic_cast<ModelAsset*>(asset);
 
@@ -81,52 +48,9 @@ int                    main()
 			return nullptr;
 		}
 
-		SpaceInvaders::Drawable* p_drawable = create_drawable(model);
+		game.m_Drawables.emplace_back(SpaceInvaders::CreateDrawable(vk, game.m_Shader.m_Program, model));
 
-		return SpaceInvaders::CreateGameObject(p_drawable);
-	};
-
-	auto on_loaded_generic = [&](Asset* asset)
-	{
-		auto try_load_model = [&]() -> bool
-		{
-			const auto* model = dynamic_cast<ModelAsset*>(asset);
-
-			if (!model)
-			{
-				return false;
-			}
-
-			create_drawable(model);
-			return true;
-		};
-
-		AXM_LOG("Handling asset load. Path: {}, Type: {}",
-		        asset->m_Path.string(),
-		        CAST(asset->m_Handle.m_AssetType, i64));
-
-		bool success = false;
-
-		if (asset->m_Handle.m_AssetType == AssetType::Model)
-		{
-			if (try_load_model())
-			{
-				success = true;
-			}
-		}
-		else
-		{
-			AXM_LOG_ERROR("Unhandled asset load type: {}", CAST(asset->m_Handle.m_AssetType, i64));
-		}
-
-		if (success)
-		{
-			AXM_LOG("Asset load handling successful: {}", asset->m_Path.string());
-		}
-		else
-		{
-			AXM_LOG_ERROR("Asset load handling failed: {}", asset->m_Path.string());
-		}
+		return SpaceInvaders::CreateGameObject(game.m_Drawables.back());
 	};
 
 	Asset* enemyUfoBronzeAsset = nullptr;
@@ -176,12 +100,12 @@ int                    main()
 	DynArray<SpaceInvaders::GameObject*> gameObjects = {};
 	gameObjects.reserve(128);
 
-	SpaceInvaders::GameObject* playerGameObject          = create_game_object(playerAsset);
+	SpaceInvaders::GameObject* playerGameObject         = create_game_object(playerAsset);
 
-	playerGameObject->m_Drawable->m_Transform.m_Position = aml::Vec3(0.0f, 0.0f, 0.0);
-	playerGameObject->m_Drawable->m_Transform.m_Euler    = aml::Vec3(90.0f, 0.0f, 0.0);
+	playerGameObject->m_Drawable.m_Transform.m_Position = aml::Vec3(0.0f, 0.0f, 0.0);
+	playerGameObject->m_Drawable.m_Transform.m_Euler    = aml::Vec3(90.0f, 0.0f, 0.0);
 
-	g_playerPtr                                          = CAST(playerGameObject, SpaceInvaders::Player*);
+	g_playerPtr                                         = CAST(playerGameObject, SpaceInvaders::Player*);
 
 	gameObjects.push_back(playerGameObject);
 
@@ -191,14 +115,14 @@ int                    main()
 
 		for (size_t x = 0; x < 16; ++x)
 		{
-			aml::Vec3                  origin                   = aml::Vec3(-55.5f, height, 0.0f);
+			aml::Vec3                  origin                  = aml::Vec3(-55.5f, height, 0.0f);
 
-			aml::Vec3                  spawnPosition            = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
+			aml::Vec3                  spawnPosition           = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
 
-			SpaceInvaders::GameObject* enemyGameObject          = create_game_object(asset);
+			SpaceInvaders::GameObject* enemyGameObject         = create_game_object(asset);
 
-			enemyGameObject->m_Drawable->m_Transform.m_Position = spawnPosition;
-			enemyGameObject->m_Drawable->m_Transform.m_Euler    = aml::Vec3(20.0f, 0.0f, 0.0f);
+			enemyGameObject->m_Drawable.m_Transform.m_Position = spawnPosition;
+			enemyGameObject->m_Drawable.m_Transform.m_Euler    = aml::Vec3(20.0f, 0.0f, 0.0f);
 
 			gameObjects.push_back(enemyGameObject);
 		}
@@ -217,7 +141,7 @@ int                    main()
 			auto viewport                   = viewports::GetFullscreenViewport(game.m_Engine.m_Window.m_Window);
 			game.m_Cam.m_ViewportDimensions = viewport.m_Size;
 
-			if (debug.m_FlyCamEnabled)
+			if (enable_debug)
 			{
 				flyCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
 			}
@@ -226,12 +150,12 @@ int                    main()
 				gameCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
 			}
 
-			if (!debug.m_FlyCamEnabled)
+			if (!enable_debug)
 			{
 				g_playerPtr->UpdatePlayerMovementInput(CAST(game.m_Engine.m_DeltaTime, f32), game.m_Engine.m_Input);
 			}
 
-			for (auto& drawable : drawables)
+			for (auto& drawable : game.m_Drawables)
 			{
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
@@ -256,16 +180,16 @@ int                    main()
 
 				        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, game.m_Pipeline.m_Pipeline);
 
-				        for (auto& drawable : drawables)
+				        for (auto& drawable : game.m_Drawables)
 				        {
 					        vkCmdBindDescriptorSets(cmd,
-					                                VK_PIPELINE_BIND_POINT_GRAPHICS,
-					                                game.m_Pipeline.m_PipelineLayout,
-					                                0,
-					                                1,
-					                                &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
-					                                0,
-					                                nullptr);
+							                        VK_PIPELINE_BIND_POINT_GRAPHICS,
+							                        game.m_Pipeline.m_PipelineLayout,
+							                        0,
+							                        1,
+							                        &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
+							                        0,
+							                        nullptr);
 					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
 				        }
 
@@ -274,12 +198,12 @@ int                    main()
 				        const f32 height  = CAST(game.m_Engine.m_Window.m_Height, f32);
 
 				        NVGpaint  bgPaint = nvgRadialGradient(nvg,
-                                                             width * 0.5f,
-                                                             height * 0.5f,
-                                                             width * 0.2f,
-                                                             width * 0.7f,
-                                                             nvgRGBA(25, 30, 44, 128),
-                                                             nvgRGBA(10, 12, 18, 128));
+						                                      width * 0.5f,
+						                                      height * 0.5f,
+						                                      width * 0.2f,
+						                                      width * 0.7f,
+						                                      nvgRGBA(25, 30, 44, 128),
+						                                      nvgRGBA(10, 12, 18, 128));
 
 				        nvgBeginPath(nvg);
 				        nvgRoundedRect(nvg, width / 2.0, height / 2.0, 200, 200, 3.0f);
@@ -299,7 +223,7 @@ int                    main()
 			ImGuiEx::CameraEdit(game.m_Cam);
 			ImGuiEx::FlyCamControllerEdit(flyCamController);
 			ImGui::InputText("Some Textbox", &debug_text[0], 512);
-			ImGui::Checkbox("Enable FlyCam", &debug.m_FlyCamEnabled);
+			ImGui::Checkbox("Enable FlyCam", &enable_debug);
 		}
 		ImGui::End();
 
@@ -324,10 +248,5 @@ int                    main()
 
 	AXM_LOG("Engine no longer running")
 
-	for (auto& drawable : drawables)
-	{
-		drawable.m_Material.Free(game.m_Engine.m_Renderer.m_GPU->m_VK);
-	}
-	drawables.clear();
 	game.Free();
 }

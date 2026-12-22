@@ -19,14 +19,15 @@ int                    main()
 
 	vku::VkState&       vk                 = game.m_Engine.m_Renderer.m_GPU->m_VK;
 
-	auto                create_game_object = [&](Asset* asset) -> SpaceInvaders::GameObject*
+	auto                create_game_object = [&](Asset* asset) -> SpaceInvaders::GameObject
 	{
 		const auto* model = dynamic_cast<ModelAsset*>(asset);
 
 		if (!model)
 		{
 			AXM_LOG_ERROR("Failed to load model. Asset load type: {}", CAST(asset->m_Handle.m_AssetType, i64));
-			return nullptr;
+
+			return SpaceInvaders::CreateGameObject(SpaceInvaders::Drawable::Default);
 		}
 
 		game.m_Drawables.emplace_back(SpaceInvaders::CreateDrawable(vk, game.m_Shader.m_Program, model));
@@ -78,15 +79,15 @@ int                    main()
 
 	AXM_LOG("Initializing scene")
 
-	DynArray<SpaceInvaders::GameObject*> gameObjects = {};
+	DynArray<SpaceInvaders::GameObject> gameObjects = {};
 	gameObjects.reserve(128);
 
-	SpaceInvaders::GameObject* playerGameObject         = create_game_object(playerAsset);
+	SpaceInvaders::GameObject playerGameObject         = create_game_object(playerAsset);
 
-	playerGameObject->m_Drawable.m_Transform.m_Position = aml::Vec3(0.0f, 0.0f, 0.0);
-	playerGameObject->m_Drawable.m_Transform.m_Euler    = aml::Vec3(90.0f, 0.0f, 0.0);
+	playerGameObject.m_Drawable.m_Transform.m_Position = aml::Vec3(0.0f, 0.0f, 0.0);
+	playerGameObject.m_Drawable.m_Transform.m_Euler    = aml::Vec3(90.0f, 0.0f, 0.0);
 
-	g_playerPtr                                         = CAST(playerGameObject, SpaceInvaders::Player*);
+	g_playerPtr                                        = AXM_NEW(SpaceInvaders::Player, playerGameObject);
 
 	gameObjects.push_back(playerGameObject);
 
@@ -96,14 +97,14 @@ int                    main()
 
 		for (size_t x = 0; x < 16; ++x)
 		{
-			aml::Vec3                  origin                  = aml::Vec3(-55.5f, height, 0.0f);
+			aml::Vec3                 origin                  = aml::Vec3(-55.5f, height, 0.0f);
 
-			aml::Vec3                  spawnPosition           = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
+			aml::Vec3                 spawnPosition           = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
 
-			SpaceInvaders::GameObject* enemyGameObject         = create_game_object(asset);
+			SpaceInvaders::GameObject enemyGameObject         = create_game_object(asset);
 
-			enemyGameObject->m_Drawable.m_Transform.m_Position = spawnPosition;
-			enemyGameObject->m_Drawable.m_Transform.m_Euler    = aml::Vec3(20.0f, 0.0f, 0.0f);
+			enemyGameObject.m_Drawable.m_Transform.m_Position = spawnPosition;
+			enemyGameObject.m_Drawable.m_Transform.m_Euler    = aml::Vec3(20.0f, 0.0f, 0.0f);
 
 			gameObjects.push_back(enemyGameObject);
 		}

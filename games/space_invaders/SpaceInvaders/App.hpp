@@ -5,13 +5,20 @@ namespace SpaceInvaders
 {
 struct Drawable
 {
-	AssetHandle   m_TextureAsset;
-	Texture*      m_Texture = nullptr;
-	GPUMesh       m_Mesh;
-	vku::Material m_Material;
-	Transform     m_Transform;
+	AssetHandle     m_TextureAsset;
+	Texture*        m_Texture = nullptr;
+	GPUMesh         m_Mesh;
+	vku::Material   m_Material;
+	Transform       m_Transform;
+
+	static Drawable Default;
 };
 
+inline Drawable Drawable::Default = {.m_TextureAsset = AssetHandle::BAD,
+                                     .m_Texture      = nullptr,
+                                     .m_Mesh         = {},
+                                     .m_Material     = {},
+                                     .m_Transform    = {}};
 struct Game
 {
 	AxiomEngine         m_Engine;

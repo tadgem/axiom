@@ -145,6 +145,11 @@ bool axm::AxiomEngine::PreFrame()
 
 	m_Running = m_Renderer.m_GPU->m_VK.m_ShouldRun;
 
+	nvgBeginFrame(m_Renderer.m_GPU->m_VK.m_NanoVG,
+	              static_cast<float>(m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.width),
+	              static_cast<float>(m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.height),
+	              1.0);
+
 	return m_Renderer.m_GPU->m_VK.m_FrameValid;
 }
 

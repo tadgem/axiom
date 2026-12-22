@@ -1,4 +1,26 @@
-#include "App.hpp"
+#include "Game.hpp"
+
+#include "Axiom.hpp"
+void SpaceInvaders::Player::UpdatePlayerMovementInput(f32 deltaTime, const axm::Input& input)
+{
+	using namespace axm;
+	static constexpr f32 PLAYER_MOVE_SPEED_METERS    = 30.0f;
+	static constexpr f32 PLAYER_MOVE_BOUNDS_METERS_X = 55.0f;
+
+	if (input.IsKeyDown(Keycode::LEFT) || input.IsKeyDown(Keycode::A))
+	{
+		m_Obj.m_Drawable.m_Transform.m_Position += aml::Vec3(-PLAYER_MOVE_SPEED_METERS * deltaTime, 0.0f, 0.0f);
+	}
+	else if (input.IsKeyDown(Keycode::RIGHT) || input.IsKeyDown(Keycode::D))
+	{
+		m_Obj.m_Drawable.m_Transform.m_Position += aml::Vec3(PLAYER_MOVE_SPEED_METERS * deltaTime, 0.0f, 0.0f);
+	}
+
+	m_Obj.m_Drawable.m_Transform.m_Position =
+	        JPH::Vec3::sClamp(m_Obj.m_Drawable.m_Transform.m_Position,
+			                  JPH::Vec3(-PLAYER_MOVE_BOUNDS_METERS_X, -100.0f, -100.0f),
+			                  JPH::Vec3(PLAYER_MOVE_BOUNDS_METERS_X, 100.0f, 100.0f));
+}
 
 SpaceInvaders::Drawable SpaceInvaders::Drawable::Default = {.m_TextureAsset = AssetHandle::BAD,
                                                             .m_Texture      = nullptr,
@@ -15,6 +37,19 @@ void                    SpaceInvaders::Game::Free()
 
 	m_Pipeline.Free(m_Engine.m_Renderer.m_GPU->m_VK);
 	m_Shader.Free(m_Engine.m_Renderer.m_GPU->m_VK);
+}
+
+SpaceInvaders::GameObject SpaceInvaders::Game::CreateModelObject(ModelAsset* model)
+{
+	if (!model)
+	{
+		AXM_LOG_ERROR("Failed to create model object");
+		return GameObject(Drawable::Default, aml::Sphere{}, 100, 1.0f);
+	}
+
+	m_Drawables.emplace_back(CreateDrawable(m_Engine.m_Renderer.m_GPU->m_VK, m_Shader.m_Program, model));
+
+	return GameObject(m_Drawables.back(), aml::Sphere{}, 100, 1.0f);
 }
 
 SpaceInvaders::Game SpaceInvaders::CreateGame()

@@ -4,6 +4,7 @@
 namespace SpaceInvaders
 {
 using namespace axm;
+
 struct Drawable
 {
 	AssetHandle     m_TextureAsset;
@@ -14,6 +15,31 @@ struct Drawable
 
 	static Drawable Default;
 };
+
+class GameObject
+{
+public:
+	GameObject(Drawable& m_drawable, const aml::Sphere& m_sphere, u32 m_health, f32 m_move_speed)
+	    : m_Drawable(m_drawable), m_Sphere(m_sphere), m_Health(m_health), m_MoveSpeed(m_move_speed)
+	{}
+
+	Drawable&   m_Drawable;
+	aml::Sphere m_Sphere;
+	u32         m_Health    = 100;
+	f32         m_MoveSpeed = 1.0f;
+};
+
+class Player
+{
+public:
+	GameObject& m_Obj;
+	explicit Player(GameObject& gameObject) : m_Obj(gameObject) {}
+
+	void UpdatePlayerMovementInput(f32 deltaTime, const Input& input);
+};
+
+class Enemy : public GameObject
+{};
 
 struct Game
 {
@@ -34,8 +60,11 @@ struct Game
 	DebugState          m_DebugState = EnableImGuiOverlay;
 
 	void                Free();
+
+	GameObject          CreateModelObject(ModelAsset* model);
 };
 
 Game     CreateGame();
 Drawable CreateDrawable(vku::VkState& vk, vku::ShaderProgram& shader, const ModelAsset* model);
+
 }  // namespace SpaceInvaders

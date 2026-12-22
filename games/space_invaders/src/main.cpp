@@ -1,6 +1,5 @@
-#include "App.hpp"
 #include "Debug.hpp"
-#include "SpaceInvaders.hpp"
+#include "Game.hpp"
 
 AXM_OVERRIDE_GLOBAL_NEW()
 
@@ -9,27 +8,11 @@ using namespace SpaceInvaders;
 
 int main()
 {
-	Game          game               = CreateGame();
+	Game          game = CreateGame();
 
-	vku::VkState& vk                 = game.m_Engine.m_Renderer.m_GPU->m_VK;
+	vku::VkState& vk   = game.m_Engine.m_Renderer.m_GPU->m_VK;
 
-	auto          create_game_object = [&](Asset* asset) -> GameObject
-	{
-		const auto* model = dynamic_cast<ModelAsset*>(asset);
-
-		if (!model)
-		{
-			AXM_LOG_ERROR("Failed to load model. Asset load type: {}", CAST(asset->m_Handle.m_AssetType, i64));
-
-			return CreateGameObject(Drawable::Default);
-		}
-
-		game.m_Drawables.emplace_back(CreateDrawable(vk, game.m_Shader.m_Program, model));
-
-		return CreateGameObject(game.m_Drawables.back());
-	};
-
-	AssetHandle enemyUfoBronzeHandle =
+	AssetHandle   enemyUfoBronzeHandle =
 	        game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOBronze.glb", AssetType::Model);
 	AssetHandle enemyUfoSilverHandle =
 	        game.m_Engine.m_AssetManager.LoadAsset("/models/space_invaders/EnemyUFOSilver.glb", AssetType::Model);
@@ -46,19 +29,19 @@ int main()
 	AXM_LOG("All assets loaded")
 	AXM_LOG("Initializing scene")
 
-	Asset*     enemyUfoBronzeAsset                     = game.m_Engine.m_AssetManager.GetAsset(enemyUfoBronzeHandle);
-	Asset*     enemyUfoSilverAsset                     = game.m_Engine.m_AssetManager.GetAsset(enemyUfoSilverHandle);
-	Asset*     enemyUfoGoldAsset                       = game.m_Engine.m_AssetManager.GetAsset(enemyUfoGoldHandle);
-	Asset*     playerAsset                             = game.m_Engine.m_AssetManager.GetAsset(playerHandle);
+	ModelAsset* enemyUfoBronzeAsset = game.m_Engine.m_AssetManager.GetAsset<ModelAsset>(enemyUfoBronzeHandle);
+	ModelAsset* enemyUfoSilverAsset = game.m_Engine.m_AssetManager.GetAsset<ModelAsset>(enemyUfoSilverHandle);
+	ModelAsset* enemyUfoGoldAsset   = game.m_Engine.m_AssetManager.GetAsset<ModelAsset>(enemyUfoGoldHandle);
+	ModelAsset* playerAsset         = game.m_Engine.m_AssetManager.GetAsset<ModelAsset>(playerHandle);
 
-	GameObject playerGameObject                        = create_game_object(playerAsset);
+	GameObject  playerGameObject    = game.CreateModelObject(playerAsset);
 
 	playerGameObject.m_Drawable.m_Transform.m_Position = aml::Vec3(0.0f, 0.0f, 0.0);
 	playerGameObject.m_Drawable.m_Transform.m_Euler    = aml::Vec3(90.0f, 0.0f, 0.0);
 
 	Player* player                                     = AXM_NEW(Player, playerGameObject);
 
-	auto    create_enemy_row                           = [&](float height, Asset* asset)
+	auto    create_enemy_row                           = [&](float height, ModelAsset* asset)
 	{
 		height += 8.0f;
 
@@ -68,7 +51,7 @@ int main()
 
 			aml::Vec3  spawnPosition                          = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
 
-			GameObject enemyGameObject                        = create_game_object(asset);
+			GameObject enemyGameObject                        = game.CreateModelObject(asset);
 
 			enemyGameObject.m_Drawable.m_Transform.m_Position = spawnPosition;
 			enemyGameObject.m_Drawable.m_Transform.m_Euler    = aml::Vec3(20.0f, 0.0f, 0.0f);
@@ -85,6 +68,23 @@ int main()
 	{
 		if (game.m_Engine.PreFrame())
 		{
+			auto      nvg     = game.m_Engine.m_Renderer.m_GPU->m_VK.m_NanoVG;
+			const f32 width   = CAST(game.m_Engine.m_Window.m_Width, f32);
+			const f32 height  = CAST(game.m_Engine.m_Window.m_Height, f32);
+
+			NVGpaint  bgPaint = nvgRadialGradient(nvg,
+			                                      width * 0.5f,
+			                                      height * 0.5f,
+			                                      width * 0.2f,
+			                                      width * 0.7f,
+			                                      nvgRGBA(25, 30, 44, 128),
+			                                      nvgRGBA(10, 12, 18, 128));
+
+			nvgBeginPath(nvg);
+			nvgRoundedRect(nvg, width / 2.0, height / 2.0, 200, 200, 3.0f);
+			nvgFillPaint(nvg, bgPaint);
+			nvgFill(nvg);
+
 			auto viewport                   = viewports::GetFullscreenViewport(game.m_Engine.m_Window.m_Window);
 			game.m_Cam.m_ViewportDimensions = viewport.m_Size;
 
@@ -141,24 +141,7 @@ int main()
 					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
 				        }
 
-				        auto      nvg     = game.m_Engine.m_Renderer.m_GPU->m_VK.m_NanoVG;
-				        const f32 width   = CAST(game.m_Engine.m_Window.m_Width, f32);
-				        const f32 height  = CAST(game.m_Engine.m_Window.m_Height, f32);
-
-				        NVGpaint  bgPaint = nvgRadialGradient(nvg,
-						                                      width * 0.5f,
-						                                      height * 0.5f,
-						                                      width * 0.2f,
-						                                      width * 0.7f,
-						                                      nvgRGBA(25, 30, 44, 128),
-						                                      nvgRGBA(10, 12, 18, 128));
-
-				        nvgBeginPath(nvg);
-				        nvgRoundedRect(nvg, width / 2.0, height / 2.0, 200, 200, 3.0f);
-				        nvgFillPaint(nvg, bgPaint);
-				        nvgFill(nvg);
 				        nvgEndFrame(nvg);
-
 				        vkCmdEndRenderPass(cmd);
 			        });
 		}

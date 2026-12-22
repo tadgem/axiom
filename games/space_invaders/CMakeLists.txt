@@ -1,4 +1,4 @@
-file(GLOB_RECURSE SPACE_SRC ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
+file(GLOB_RECURSE SPACE_SRC CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
 
 message("Space Invaders Source : ${SPACE_SRC}")
 

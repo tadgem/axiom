@@ -1,8 +1,6 @@
 #pragma once
-#include "App.hpp"
-#include "Core/Profile.hpp"
-#include "imgui_internal.h"
 
+#include "Game.hpp"
 namespace SpaceInvaders
 {
 namespace Debug

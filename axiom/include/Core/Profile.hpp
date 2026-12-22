@@ -24,10 +24,11 @@ namespace profiler
 
 	struct ProfilerItem
 	{
-		f64 m_MeanDuration;
-		f64 m_ThisFrameDuration;
-		f64 m_MinDuration = F64_MAX;
-		f64 m_MaxDuration;
+		f64 m_MeanDuration      = 0.0f;
+		f64 m_ThisFrameDuration = 0.0f;
+		f64 m_MinDuration       = 0.0f;
+		f64 m_MaxDuration       = 0.0f;
+		i64 m_Invocations       = 0;
 	};
 
 	void ProfilerImGuiWindow(const AxiomEngine& e);

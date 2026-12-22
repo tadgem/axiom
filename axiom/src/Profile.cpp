@@ -33,6 +33,7 @@ axm::profiler::ScopedTimer::~ScopedTimer()
 	{
 		g_ProfilerItems[m_Label].m_MaxDuration = duration;
 	}
+	g_ProfilerItems[m_Label].m_Invocations++;
 	g_ProfilerItemsMutex.unlock();
 }
 
@@ -52,6 +53,12 @@ struct CompareItemsFromMap
 	bool operator()(const char* key_a, const char* key_b) const
 	{
 		using namespace axm;
+
+		if (!Map.contains(key_a) || !Map.contains(key_b))
+		{
+			return false;
+		}
+
 		const profiler::ProfilerItem& a = Map.at(key_a);
 		const profiler::ProfilerItem& b = Map.at(key_b);
 		for (int n = 0; n < Specs->SpecsCount; n++)
@@ -72,6 +79,9 @@ struct CompareItemsFromMap
 					break;
 				case 4:  // Max Duration
 					delta = a.m_MaxDuration - b.m_MaxDuration;
+					break;
+				case 5:  // Invocations
+					delta = a.m_Invocations - b.m_Invocations;
 					break;
 			}
 			if (delta != 0)
@@ -291,7 +301,7 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 	constexpr ImGuiTableFlags flags = ImGuiTableFlags_Resizable | ImGuiTableFlags_BordersOuter |
 	                                  ImGuiTableFlags_BordersV | ImGuiTableFlags_Reorderable | ImGuiTableFlags_Sortable;
 
-	ScopedLock<Mutex> lock(g_ProfilerItemsMutex);
+	ScopedLock<Mutex>         lock(g_ProfilerItemsMutex);
 
 	if (g_ProfilerItemLabelsSorted.size() != g_ProfilerItems.size())
 	{
@@ -318,13 +328,14 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 
 	ImGuiMemoryStats();
 
-	if (ImGui::BeginTable("Axiom Profiler Stats", 5, flags))
+	if (ImGui::BeginTable("Axiom Profiler Stats", 6, flags))
 	{
 		ImGui::TableSetupColumn("Label");
 		ImGui::TableSetupColumn("Duration (ms)");
 		ImGui::TableSetupColumn("Mean Duration (ms)");
 		ImGui::TableSetupColumn("Min Duration (ms)");
 		ImGui::TableSetupColumn("Max Duration (ms)");
+		ImGui::TableSetupColumn("Invocations this frame");
 
 		if (ImGuiTableSortSpecs* sort_specs = ImGui::TableGetSortSpecs())
 		{
@@ -352,8 +363,11 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 			ImGui::Text("%.4f ms", stats.m_MinDuration / 1000000.0);
 			ImGui::TableNextColumn();
 			ImGui::Text("%.4f ms", stats.m_MaxDuration / 1000000.0);
+			ImGui::TableNextColumn();
+			ImGui::Text("%llu", stats.m_Invocations);
 			ImGui::TableNextRow();
 			stats.m_ThisFrameDuration = 0.0f;
+			stats.m_Invocations       = 0;
 		}
 		ImGui::EndTable();
 	}

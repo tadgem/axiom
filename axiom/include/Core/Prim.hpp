@@ -28,3 +28,4 @@ static constexpr f32 F32_MAX = std::numeric_limits<f32>::max();
 static constexpr f64 F64_MAX = std::numeric_limits<f64>::max();
 
 #define CAST(_var, _type) static_cast<_type>(_var)
+#define RECAST(_var, _type) reinterpret_cast<_type>(_var)

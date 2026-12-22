@@ -1,5 +1,5 @@
 #pragma once
-#include "SpaceInvaders/App.hpp"
+#include "App.hpp"
 
 namespace SpaceInvaders
 {

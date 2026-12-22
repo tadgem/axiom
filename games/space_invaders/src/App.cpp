@@ -1,47 +1,23 @@
-#pragma once
-#include "GameState.hpp"
+#include "App.hpp"
 
-namespace SpaceInvaders
+SpaceInvaders::Drawable SpaceInvaders::Drawable::Default = {.m_TextureAsset = AssetHandle::BAD,
+                                                            .m_Texture      = nullptr,
+                                                            .m_Mesh         = {},
+                                                            .m_Material     = {},
+                                                            .m_Transform    = {}};
+
+void                    SpaceInvaders::Game::Free()
 {
-struct Drawable
-{
-	AssetHandle     m_TextureAsset;
-	Texture*        m_Texture = nullptr;
-	GPUMesh         m_Mesh;
-	vku::Material   m_Material;
-	Transform       m_Transform;
-
-	static Drawable Default;
-};
-
-inline Drawable Drawable::Default = {.m_TextureAsset = AssetHandle::BAD,
-                                     .m_Texture      = nullptr,
-                                     .m_Mesh         = {},
-                                     .m_Material     = {},
-                                     .m_Transform    = {}};
-struct Game
-{
-	AxiomEngine         m_Engine;
-	SpaceInvadersFSM    m_GameFSM;
-	Camera              m_Cam;
-
-	Shader              m_Shader;
-	vku::VkPipelineData m_Pipeline;
-	DynArray<Drawable>  m_Drawables;
-
-	void                Free()
+	for (auto& drawable : m_Drawables)
 	{
-		for (auto& drawable : m_Drawables)
-		{
-			drawable.m_Material.Free(m_Engine.m_Renderer.m_GPU->m_VK);
-		}
-
-		m_Pipeline.Free(m_Engine.m_Renderer.m_GPU->m_VK);
-		m_Shader.Free(m_Engine.m_Renderer.m_GPU->m_VK);
+		drawable.m_Material.Free(m_Engine.m_Renderer.m_GPU->m_VK);
 	}
-};
 
-inline Game CreateGame()
+	m_Pipeline.Free(m_Engine.m_Renderer.m_GPU->m_VK);
+	m_Shader.Free(m_Engine.m_Renderer.m_GPU->m_VK);
+}
+
+SpaceInvaders::Game SpaceInvaders::CreateGame()
 {
 	const Timer initTimer = {};
 
@@ -57,22 +33,21 @@ inline Game CreateGame()
 	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(
 	        vk, main_shader, vertDesc, rasterState, vk.m_SwapchainImageRenderPass, vk.m_SwapChainImageExtent, 1);
 
-	SpaceInvadersFSM fsm        = GetFSM();
-
-	const f64        msInitTime = initTimer.ElapsedMillisecondsF();
+	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
 	AXM_LOG("Init took {} ms", msInitTime);
 
 	DynArray<Drawable> drawables = {};
 	drawables.reserve(256);
 	return Game{.m_Engine    = std::move(init),
-	            .m_GameFSM   = fsm,
 	            .m_Cam       = {},
 	            .m_Shader    = main_shader,
 	            .m_Pipeline  = pipeline,
 	            .m_Drawables = std::move(drawables)};
 }
 
-inline Drawable CreateDrawable(vku::VkState& vk, vku::ShaderProgram& shader, const ModelAsset* model)
+SpaceInvaders::Drawable SpaceInvaders::CreateDrawable(vku::VkState&       vk,
+                                                      vku::ShaderProgram& shader,
+                                                      const ModelAsset*   model)
 {
 	AXM_ASSERT(model->m_Data.m_Meshes.size() == 1, "create_drawable : Model must contain a single mesh.");
 
@@ -92,4 +67,3 @@ inline Drawable CreateDrawable(vku::VkState& vk, vku::ShaderProgram& shader, con
 
 	return drawable;
 }
-}  // namespace SpaceInvaders

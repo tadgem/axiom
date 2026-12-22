@@ -3,7 +3,7 @@
 #undef MI_DEBUG
 #include "mimalloc.h"
 
-#define AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_TRACING, ENABLE_ASSERTIONS)                                              \
+#define AXM_OVERRIDE_GLOBAL_NEW()                                                                                      \
                                                                                                                        \
 	void* operator new(std::size_t count)                                                                              \
 	{                                                                                                                  \

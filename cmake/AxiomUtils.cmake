@@ -8,14 +8,14 @@ function(set_warnings_as_errors name)
 endfunction()
 
 function(add_axiom_target name src)
-    add_executable(${name} ${src})
+    add_executable(${name} "${src}")
     target_link_libraries(${name} PRIVATE axiom)
     target_include_directories(${name} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${AXIOM_INCLUDES})
 
 endfunction()
 
 function(add_axiom_example name src)
-    add_axiom_target(${name} ${src})
+    add_axiom_target(${name} "${src}")
 
     add_custom_command(
             TARGET ${name} PRE_BUILD

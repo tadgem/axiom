@@ -10,25 +10,6 @@ AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
 
 using namespace axm;
 
-class GameCamController
-{
-public:
-	GameCamController(const aml::Vec3& m_position, const aml::Vec3& m_rotation)
-	    : m_Position(m_position), m_Euler(m_rotation)
-	{}
-
-	// TODO: Add support to cut between different cameras and animate them over time
-	void Update(Camera& cam, f32 deltaTime)
-	{
-		cam.m_Transform.m_Position = m_Position;
-		cam.m_Transform.m_Euler    = m_Euler;
-	}
-
-private:
-	aml::Vec3 m_Position = aml::Vec3::sZero();
-	aml::Vec3 m_Euler    = aml::Vec3::sZero();
-};
-
 SpaceInvaders::Player* g_playerPtr = nullptr;
 
 int                    main()
@@ -87,9 +68,9 @@ int                    main()
 		                                       playerAsset = asset;
 	                                       });
 
-	FlyCamController  flyCamController = FlyCamController(game.m_Engine.m_Input, game.m_Engine.m_Window);
-	GameCamController gameCamController =
-	        GameCamController(aml::Vec3(0.0f, 21.205, 80.0f), aml::Vec3(0.0f, 0.0f, 0.0f));
+	FlyCamController flyCamController = FlyCamController(game.m_Engine.m_Input, game.m_Engine.m_Window);
+	auto             cam_pos          = aml::Vec3(0.0f, 21.205, 80.0f);
+	auto             cam_rot          = aml::Vec3(0.0f, 0.0f, 0.0f);
 
 	AXM_LOG("Waiting for all assets to load")
 	game.m_Engine.m_AssetManager.WaitAllAssets();
@@ -147,7 +128,8 @@ int                    main()
 			}
 			else
 			{
-				gameCamController.Update(game.m_Cam, CAST(game.m_Engine.m_DeltaTime, f32));
+				game.m_Cam.m_Transform.m_Position = cam_pos;
+				game.m_Cam.m_Transform.m_Euler    = cam_rot;
 			}
 
 			if (!enable_debug)

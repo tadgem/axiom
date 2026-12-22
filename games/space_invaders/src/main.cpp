@@ -105,7 +105,8 @@ int main()
 
 			for (auto& drawable : game.m_Drawables)
 			{
-				Im3d::DrawSphere(drawable.m_Transform.m_Position.mF32[0], 5.0f, 0);
+				const auto& pos = drawable.m_Transform.m_Position;
+				Im3d::DrawSphere(Im3d::Vec3(pos.GetX(), pos.GetY(), pos.GetZ()), 3.0f);
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
 					if (const auto asset = game.m_Engine.m_AssetManager.GetAsset(drawable.m_TextureAsset))

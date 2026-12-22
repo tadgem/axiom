@@ -30,5 +30,7 @@ public:
 	vku::VkuIm3dViewState m_SwapchainIm3dViewState;
 
 	explicit GPU(vku::VkState& vk);
+
+	void Free();
 };
 }  // namespace axm

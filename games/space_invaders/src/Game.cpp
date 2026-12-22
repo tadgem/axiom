@@ -30,6 +30,7 @@ SpaceInvaders::Drawable SpaceInvaders::Drawable::Default = {.m_TextureAsset = As
 
 void                    SpaceInvaders::Game::Free()
 {
+	m_Engine.m_Renderer.m_GPU->Free();
 	for (auto& drawable : m_Drawables)
 	{
 		drawable.m_Material.Free(m_Engine.m_Renderer.m_GPU->m_VK);

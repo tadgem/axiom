@@ -23,6 +23,7 @@ set(AXM_SRCS
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Utils.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Viewport.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/src/Window.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/GPU.cpp
 )
 ## Add Axiom logging impl. to VKU
 target_sources(vku PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/VkuLogging.cpp)

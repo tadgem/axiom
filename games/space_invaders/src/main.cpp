@@ -105,6 +105,7 @@ int main()
 
 			for (auto& drawable : game.m_Drawables)
 			{
+				Im3d::DrawSphere(drawable.m_Transform.m_Position.mF32[0], 5.0f, 0);
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
 					if (const auto asset = game.m_Engine.m_AssetManager.GetAsset(drawable.m_TextureAsset))
@@ -141,7 +142,19 @@ int main()
 					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
 				        }
 
+				        GPU* gpu = game.m_Engine.m_Renderer.m_GPU.get();
 				        nvgEndFrame(nvg);
+				        Im3d::EndFrame();
+				        aml::Mat44 viewProj = game.m_Cam.GetViewProjectionMatrix();
+				        vku::DrawIm3d(vk,
+						              cmd,
+						              frame,
+						              gpu->m_VkIm3d,
+						              gpu->m_SwapchainIm3dViewState,
+						              &viewProj(0, 0),
+						              width,
+						              height,
+						              true);
 				        vkCmdEndRenderPass(cmd);
 			        });
 		}

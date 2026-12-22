@@ -24,9 +24,11 @@ struct Samplers
 class GPU
 {
 public:
-	Samplers     m_Samplers;
-	vku::VkState m_VK;
+	Samplers              m_Samplers;
+	vku::VkState          m_VK;
+	vku::VkuIm3dState     m_VkIm3d;
+	vku::VkuIm3dViewState m_SwapchainIm3dViewState;
 
-	explicit GPU(vku::VkState& vk) : m_VK(std::move(vk)) {}
+	explicit GPU(vku::VkState& vk);
 };
 }  // namespace axm

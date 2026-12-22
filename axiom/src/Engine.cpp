@@ -149,6 +149,7 @@ bool axm::AxiomEngine::PreFrame()
 	              static_cast<float>(m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.width),
 	              static_cast<float>(m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.height),
 	              1.0);
+	Im3d::NewFrame();
 
 	return m_Renderer.m_GPU->m_VK.m_FrameValid;
 }

@@ -1,12 +1,12 @@
-[submodule "submodules/flecs"]
-	path = submodules/flecs
+[submodule "external/submodules/flecs"]
+	path = external/submodules/flecs
 	url = https://github.com/SanderMertens/flecs.git
-[submodule "submodules/jolt"]
-	path = submodules/jolt
+[submodule "external/submodules/jolt"]
+	path = external/submodules/jolt
 	url = https://github.com/jrouwe/JoltPhysics.git
-[submodule "submodules/vku"]
-	path = submodules/vku
+[submodule "external/submodules/vku"]
+	path = external/submodules/vku
 	url = https://github.com/tadgem/vku.git
-[submodule "submodules/vfspp"]
-	path = submodules/vfspp
+[submodule "external/submodules/vfspp"]
+	path = external/submodules/vfspp
 	url = https://github.com/nextgeniuspro/vfspp.git

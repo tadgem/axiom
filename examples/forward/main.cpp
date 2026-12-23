@@ -1,10 +1,7 @@
 
 #include "Axiom.hpp"
 
-static constexpr bool ENABLE_MEMORY_LOGGING = false;
-static constexpr bool ENABLE_ASSERTIONS     = false;
-
-AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
+AXM_OVERRIDE_GLOBAL_NEW()
 
 using namespace axm;
 

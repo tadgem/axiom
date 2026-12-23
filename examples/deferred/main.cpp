@@ -1,8 +1,5 @@
 #include "Axiom.hpp"
-static constexpr bool ENABLE_MEMORY_LOGGING = false;
-static constexpr bool ENABLE_ASSERTIONS = false;
-
-AXM_OVERRIDE_GLOBAL_NEW(ENABLE_MEMORY_LOGGING, ENABLE_ASSERTIONS)
+AXM_OVERRIDE_GLOBAL_NEW()
 
 using namespace axm;
 
@@ -10,10 +7,6 @@ static aml::Mat44 g_MVP;
 static Transform  g_Transform;
 static Camera     g_Cam;
 
-static aml::Mat44 GetMVP(const Transform& trans, const Camera& cam)
-{
-	return cam.GetViewProjectionMatrix() * trans.GetModelMatrix();
-}
 
 namespace
 {

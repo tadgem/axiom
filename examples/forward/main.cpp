@@ -12,10 +12,10 @@ namespace
 {
 struct Drawable
 {
-	AssetHandle   m_TextureAsset;
-	Texture*      m_Texture = nullptr;
-	GPUMesh       m_Mesh;
-	vku::Material m_Material;
+	AssetHandle    m_TextureAsset;
+	Texture*       m_Texture = nullptr;
+	const GPUMesh* m_Mesh    = nullptr;
+	vku::Material  m_Material;
 };
 }  // namespace
 
@@ -51,7 +51,7 @@ int main()
 		for (const auto& entry : model->m_Data.m_Meshes)
 		{
 			Drawable drawable;
-			drawable.m_Mesh = entry.m_Mesh;
+			drawable.m_Mesh = &entry.m_Mesh;
 			if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
 			{
 				drawable.m_TextureAsset =
@@ -112,7 +112,7 @@ int main()
 							                        &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
 							                        0,
 							                        nullptr);
-					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
+					        meshes::DrawMesh(viewport, *drawable.m_Mesh, cmd);
 				        }
 
 				        auto nvg = init.m_Renderer.m_GPU->m_VK.m_NanoVG;
@@ -134,11 +134,4 @@ int main()
 
 		init.PostFrame();
 	}
-	for (auto& drawable : drawables)
-	{
-		drawable.m_Material.Free(init.m_Renderer.m_GPU->m_VK);
-	}
-	drawables.clear();
-	pipeline.Free(init.m_Renderer.m_GPU->m_VK);
-	cube.Free(init.m_Renderer.m_GPU->m_VK);
 }

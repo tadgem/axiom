@@ -25,7 +25,7 @@
 #define AXM_LOG_ERROR(...) ::vku::log::Error("Axiom", __VA_ARGS__);
 
 #define AXM_STACK_TRACE() AXM_LOG_INFO("TRACE:\n{}\n", std::to_string(std::stacktrace::current()))
-#define AXM_ASSERT(X, msg) assert(X&& msg)
+#define AXM_ASSERT(X, msg) VKU_ASSERT((X), msg)
 #define AXM_ASSERT_NOT_REACHED()                                                                                       \
 	AXM_ASSERT(false, "Should not be reached");                                                                        \
 	AXM_STACK_TRACE()

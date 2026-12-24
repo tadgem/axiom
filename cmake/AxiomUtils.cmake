@@ -56,7 +56,7 @@ function(add_axiom_test name)
             TARGET ${name} PRE_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_directory
             ${CMAKE_CURRENT_SOURCE_DIR}/test_resources
-            ${CMAKE_CURRENT_BINARY_DIR}/test_resources
+            ${CMAKE_CURRENT_BINARY_DIR}/resources/test_resources
             COMMENT "Copying test_resources to target output directory"
     )
 

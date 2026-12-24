@@ -96,24 +96,23 @@ axm::AxiomEngine axm::AxiomEngine::BAD()
 axm::AxiomEngine::~AxiomEngine()
 {
 	PROFILE_SCOPE()
-	if (m_Renderer.m_GPU)
-	{
-		Quit();
-	}
+	Quit();
 }
 
 void axm::AxiomEngine::Quit()
 {
 	PROFILE_SCOPE()
-
-	m_AssetManager.UnloadAllAssets();
-
-	if (m_Renderer.m_GPU)
+	if (m_Quit)
 	{
-		m_Renderer.m_GPU->m_Samplers.Free(m_Renderer.m_GPU->m_VK);
-		vku::init::Quit(m_Renderer.m_GPU->m_VK);
-		m_Renderer.m_GPU.reset();
+		return;
 	}
+	m_Quit    = true;
+	m_Running = false;
+
+	// Assets and renderer resources must release their Vulkan handles before
+	// the GPU tears down the device and window.
+	m_AssetManager.Shutdown();
+	m_Renderer.Shutdown();
 }
 
 bool axm::AxiomEngine::PreFrame()

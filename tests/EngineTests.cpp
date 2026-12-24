@@ -1,5 +1,8 @@
+#include <type_traits>
+
 #include "AxiomTestFramework.hpp"
 #include "Render/Camera.hpp"
+#include "Render/Mesh.hpp"
 #include "Render/Shader.hpp"
 #include "nanovg.h"
 
@@ -7,6 +10,27 @@ using namespace axm;
 
 namespace
 {
+template <typename T>
+constexpr bool kIsMoveOnlyResource =
+        std::is_move_constructible_v<T> && std::is_move_assignable_v<T> && std::is_destructible_v<T> &&
+        !std::is_copy_constructible_v<T> && !std::is_copy_assignable_v<T>;
+
+static_assert(kIsMoveOnlyResource<vku::Material>, "vku::Material must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::ShaderProgram>, "vku::ShaderProgram must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::ShaderStage>, "vku::ShaderStage must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::VkPipelineData>, "vku::VkPipelineData must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::Framebuffer>, "vku::Framebuffer must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::Texture>, "vku::Texture must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::Buffer>, "vku::Buffer must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::MappedBuffer>, "vku::MappedBuffer must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::VkuIm3dState>, "vku::VkuIm3dState must be move-only RAII");
+static_assert(kIsMoveOnlyResource<vku::VkuIm3dViewState>, "vku::VkuIm3dViewState must be move-only RAII");
+static_assert(kIsMoveOnlyResource<Shader>, "axm::Shader must be move-only RAII");
+static_assert(kIsMoveOnlyResource<Texture>, "axm::Texture must be move-only RAII");
+static_assert(kIsMoveOnlyResource<GPUMesh>, "axm::GPUMesh must be move-only RAII");
+static_assert(!std::is_copy_constructible_v<GPU> && !std::is_move_constructible_v<GPU>,
+              "axm::GPU must be owned in place and not copied or moved");
+
 TestResult Engine_Initialises(AxiomEngine* e)
 {
 	AXM_TEST_ASSERT(e->m_OK, "AxiomEngine::Init reported failure");
@@ -94,6 +118,26 @@ TestResult Shaders_CompileFromSource(AxiomEngine* e)
 	return TestResult::Pass();
 }
 
+TestResult Shader_MoveLeavesSourceInvalid(AxiomEngine* e)
+{
+	Shader shader(e->m_Renderer.m_GPU->m_VK, "resources/shaders/cube.vert", "resources/shaders/cube.frag");
+	AXM_TEST_ASSERT(shader.Valid(), "Expected cube shader to compile from GLSL source");
+
+	Shader movedShaders(std::move(shader));
+	AXM_TEST_ASSERT(movedShaders.Valid(), "Moved-to shader should remain valid");
+	AXM_TEST_ASSERT(!shader.Valid(), "Moved-from shader must not be usable");
+	return TestResult::Pass();
+}
+
+TestResult Engine_QuitIsIdempotent(AxiomEngine* e)
+{
+	e->Quit();
+	e->Quit();
+	AXM_TEST_ASSERT(e->m_Renderer.m_GPU == nullptr, "Engine Quit should release the GPU exactly once");
+	AXM_TEST_ASSERT(!e->m_Running, "Engine Quit should stop the main loop");
+	return TestResult::Pass();
+}
+
 // Vulkan expects Y-down NDC and a depth range of [0, 1]. The camera must
 // therefore flip Y and remap z from the OpenGL [-1, 1] convention.
 TestResult Camera_VulkanProjectionConventions(AxiomEngine* e)
@@ -139,5 +183,7 @@ AXM_ADD_TEST(Transform_DirectionVectors)
 AXM_ADD_TEST(Camera_ViewMatrix)
 AXM_ADD_TEST(Camera_VulkanProjectionConventions)
 AXM_ADD_TEST(Shaders_CompileFromSource)
+AXM_ADD_TEST(Shader_MoveLeavesSourceInvalid)
+AXM_ADD_TEST(Engine_QuitIsIdempotent)
 
 AXM_END_TESTS()

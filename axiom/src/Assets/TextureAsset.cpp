@@ -63,7 +63,6 @@ void axm::TextureAssetFactory::UnloadAsset(Asset* asset) const
 
 	if (tex->m_Data.m_Valid)
 	{
-		tex->m_Data.Free(m_GPU.m_VK);
 		tex->m_Data = Texture::BAD();
 	}
 }

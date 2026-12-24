@@ -22,23 +22,11 @@ void SpaceInvaders::Player::UpdatePlayerMovementInput(f32 deltaTime, const axm::
 			                  JPH::Vec3(PLAYER_MOVE_BOUNDS_METERS_X, 100.0f, 100.0f));
 }
 
-SpaceInvaders::Drawable SpaceInvaders::Drawable::Default = {.m_TextureAsset = AssetHandle::BAD,
-                                                            .m_Texture      = nullptr,
-                                                            .m_Mesh         = {},
-                                                            .m_Material     = {},
-                                                            .m_Transform    = {}};
-
-void                    SpaceInvaders::Game::Free()
-{
-	m_Engine.m_Renderer.m_GPU->Free();
-	for (auto& drawable : m_Drawables)
-	{
-		drawable.m_Material.Free(m_Engine.m_Renderer.m_GPU->m_VK);
-	}
-
-	m_Pipeline.Free(m_Engine.m_Renderer.m_GPU->m_VK);
-	m_Shader.Free(m_Engine.m_Renderer.m_GPU->m_VK);
-}
+SpaceInvaders::Drawable   SpaceInvaders::Drawable::Default = {.m_TextureAsset = AssetHandle::BAD,
+                                                              .m_Texture      = nullptr,
+                                                              .m_Mesh         = nullptr,
+                                                              .m_Material     = {},
+                                                              .m_Transform    = {}};
 
 SpaceInvaders::GameObject SpaceInvaders::Game::CreateModelObject(ModelAsset* model)
 {
@@ -76,8 +64,8 @@ SpaceInvaders::Game SpaceInvaders::CreateGame()
 	drawables.reserve(256);
 	return Game{.m_Engine    = std::move(init),
 	            .m_Cam       = {},
-	            .m_Shader    = main_shader,
-	            .m_Pipeline  = pipeline,
+	            .m_Shader    = std::move(main_shader),
+	            .m_Pipeline  = std::move(pipeline),
 	            .m_Drawables = std::move(drawables)};
 }
 
@@ -87,10 +75,10 @@ SpaceInvaders::Drawable SpaceInvaders::CreateDrawable(vku::VkState&       vk,
 {
 	AXM_ASSERT(model->m_Data.m_Meshes.size() == 1, "create_drawable : Model must contain a single mesh.");
 
-	auto     meshData = model->m_Data.m_Meshes[0];
+	const auto& meshData = model->m_Data.m_Meshes[0];
 
-	Drawable drawable;
-	drawable.m_Mesh = meshData.m_Mesh;
+	Drawable    drawable;
+	drawable.m_Mesh = &meshData.m_Mesh;
 	if (meshData.m_MaterialIndex < model->m_Data.m_Materials.size() &&
 	    model->m_Data.m_Materials[meshData.m_MaterialIndex].m_TextureMaps.size() > TextureMapType::Albedo)
 	{

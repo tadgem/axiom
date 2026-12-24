@@ -9,7 +9,7 @@ struct Drawable
 {
 	AssetHandle     m_TextureAsset;
 	Texture*        m_Texture = nullptr;
-	GPUMesh         m_Mesh;
+	const GPUMesh*  m_Mesh    = nullptr;
 	vku::Material   m_Material;
 	Transform       m_Transform;
 
@@ -58,8 +58,6 @@ struct Game
 	DynArray<Drawable>  m_Drawables;
 
 	DebugState          m_DebugState = EnableImGuiOverlay;
-
-	void                Free();
 
 	GameObject          CreateModelObject(ModelAsset* model);
 };

@@ -14,6 +14,13 @@ public:
 	Unique<GPU> m_GPU;
 
 	Renderer();
+	Renderer(const Renderer&)                = delete;
+	Renderer& operator=(const Renderer&)     = delete;
+	Renderer(Renderer&&) noexcept            = default;
+	Renderer& operator=(Renderer&&) noexcept = default;
+	~Renderer();
+
+	void                 Shutdown();
 
 	vku::VkPipelineData& CreateRasterPipeline(Shader&                 shader,
 	                                          vku::VertexDescription  vert,

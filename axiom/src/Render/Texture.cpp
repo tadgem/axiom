@@ -16,7 +16,7 @@ axm::Texture axm::Texture::BAD()
 void axm::Texture::Free(vku::VkState& vk)
 {
 	PROFILE_SCOPE()
-	m_Texture.m_Sampler = VK_NULL_HANDLE;
+	VKU_ASSERT(m_Valid && m_Texture.m_Owner == &vk, "Texture freed with wrong, moved-from, or already freed VkState");
 	m_Texture.Free(vk);
 	m_Valid = false;
 }
@@ -71,10 +71,9 @@ axm::Texture axm::textures::CreateTexture2D(GPU&        gpu,
 	vku::textures::TransitionImageLayout(
 	        vk, image, format, mips, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
-	staging.Free(vk);
-
-	tex.m_Texture = vku::Texture(image, view, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT);
-	tex.m_Valid   = true;
+	tex.m_Texture =
+	        vku::Texture(vk, image, view, memory, sampler, format, VK_SAMPLE_COUNT_1_BIT, VK_NULL_HANDLE, false);
+	tex.m_Valid = true;
 	return tex;
 }
 

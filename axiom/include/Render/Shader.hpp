@@ -16,14 +16,17 @@ public:
 	Shader(vku::VkState& vk, const String& vertPath, const String& fragPath);
 	Shader(vku::VkState& vk, const String& computePath);
 
-	NO_DISCARD bool    Valid() const { return m_Valid; }
+	Shader(const Shader&)                = delete;
+	Shader& operator=(const Shader&)     = delete;
+	Shader(Shader&&) noexcept            = default;
+	Shader& operator=(Shader&&) noexcept = default;
+	~Shader()                            = default;
+
+	NO_DISCARD bool    Valid() const { return m_Valid && m_Program.m_Owner != nullptr; }
 
 	// Recompiles from the recorded paths into a new program. On failure the
 	// existing program is kept and false is returned.
 	NO_DISCARD bool    Reload(vku::VkState& vk);
-
-	// Destroys the underlying shader modules and descriptor set layout.
-	void               Free(vku::VkState& vk);
 
 	vku::ShaderProgram m_Program;
 	bool               m_Valid     = false;

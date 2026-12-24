@@ -87,16 +87,7 @@ void axm::ModelAssetFactory::UnloadAsset(Asset* asset) const
 	}
 
 	AXM_LOG_INFO("ModelAssetFactory::UnloadAsset freeing {} meshes", model->m_Data.m_Meshes.size());
-	for (auto& entry : model->m_Data.m_Meshes)
-	{
-		entry.m_Mesh.Free(m_VK);
-	}
 	model->m_Data.m_Meshes.clear();
-
-	for (auto& entry : model->m_Data.m_SkeletalMeshes)
-	{
-		entry.m_Mesh.Free(m_VK);
-	}
 	model->m_Data.m_SkeletalMeshes.clear();
 }
 

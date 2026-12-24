@@ -26,13 +26,6 @@ struct GPUMesh
 	vku::Buffer m_IndexBuffer;
 	u64         m_IndexCount = 0;
 	bool        m_Valid      = false;
-
-	void        Free(vku::VkState& vk)
-	{
-		m_VertexBuffer.Free(vk);
-		m_IndexBuffer.Free(vk);
-		m_Valid = false;
-	}
 };
 
 namespace meshes

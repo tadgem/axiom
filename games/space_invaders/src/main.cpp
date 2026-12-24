@@ -140,7 +140,7 @@ int main()
 							                        &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
 							                        0,
 							                        nullptr);
-					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
+					        meshes::DrawMesh(viewport, *drawable.m_Mesh, cmd);
 				        }
 
 				        GPU* gpu = game.m_Engine.m_Renderer.m_GPU.get();
@@ -169,6 +169,4 @@ int main()
 	}
 
 	AXM_LOG_INFO("Engine no longer running")
-
-	game.Free();
 }

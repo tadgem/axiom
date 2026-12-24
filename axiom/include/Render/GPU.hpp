@@ -14,23 +14,37 @@ struct Samplers
 
 	void      Free(vku::VkState& vk)
 	{
-		vkDestroySampler(vk.m_LogicalDevice, m_LinearClampSampler, nullptr);
-		vkDestroySampler(vk.m_LogicalDevice, m_LinearWrapSampler, nullptr);
-		vkDestroySampler(vk.m_LogicalDevice, m_NearestClampSampler, nullptr);
-		vkDestroySampler(vk.m_LogicalDevice, m_NearestWrapSampler, nullptr);
+		auto destroy = [&](VkSampler& sampler)
+		{
+			if (sampler != VK_NULL_HANDLE)
+			{
+				VKU_ASSERT(vk.m_LogicalDevice != VK_NULL_HANDLE,
+				           "Cannot destroy sampler without a valid Vulkan device");
+				vkDestroySampler(vk.m_LogicalDevice, sampler, nullptr);
+				sampler = VK_NULL_HANDLE;
+			}
+		};
+		destroy(m_LinearClampSampler);
+		destroy(m_LinearWrapSampler);
+		destroy(m_NearestClampSampler);
+		destroy(m_NearestWrapSampler);
 	}
 };
 
 class GPU
 {
 public:
-	Samplers              m_Samplers;
-	vku::VkState          m_VK;
-	vku::VkuIm3dState     m_VkIm3d;
-	vku::VkuIm3dViewState m_SwapchainIm3dViewState;
+	vku::Unique<vku::VkState> m_VKStorage;
+	vku::VkState&             m_VK;
+	Samplers                  m_Samplers;
+	vku::VkuIm3dState         m_VkIm3d;
+	vku::VkuIm3dViewState     m_SwapchainIm3dViewState;
 
-	explicit GPU(vku::VkState& vk);
-
-	void Free();
+	explicit GPU(vku::Unique<vku::VkState>&& vk);
+	GPU(const GPU&)            = delete;
+	GPU& operator=(const GPU&) = delete;
+	GPU(GPU&&)                 = delete;
+	GPU& operator=(GPU&&)      = delete;
+	~GPU();
 };
 }  // namespace axm

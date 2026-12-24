@@ -26,16 +26,6 @@ axm::Shader::Shader(vku::VkState& vk, const String& computePath) : m_IsCompute(t
 	}
 }
 
-void axm::Shader::Free(vku::VkState& vk)
-{
-	PROFILE_SCOPE()
-	if (m_Valid)
-	{
-		m_Program.Free(vk);
-		m_Valid = false;
-	}
-}
-
 bool axm::Shader::Reload(vku::VkState& vk)
 {
 	PROFILE_SCOPE()
@@ -55,8 +45,7 @@ bool axm::Shader::Reload(vku::VkState& vk)
 		return false;
 	}
 
-	m_Program.Free(vk);
-	m_Program = rebuilt;
+	m_Program = std::move(rebuilt);
 	m_Valid   = true;
 	return true;
 }

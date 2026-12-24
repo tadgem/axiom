@@ -29,13 +29,12 @@ axm::GPUMesh axm::meshes::CreateMeshFromData(vku::VkState& vk,
 	        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 	std::memcpy(staging.m_MappedAddr, vertexData, static_cast<size_t>(vertexDataSize));
 	vku::buffers::CopyBuffer(vk, staging.m_GpuBuffer, vertexBuffer.m_GpuBuffer, vertexDataSize);
-	staging.Free(vk);
 
 	vku::Buffer indexBuffer =
 	        vku::buffers::CreateIndexBuffer(vk, const_cast<u32*>(indexData), static_cast<size_t>(numIndices));
 
-	mesh.m_VertexBuffer = vertexBuffer;
-	mesh.m_IndexBuffer  = indexBuffer;
+	mesh.m_VertexBuffer = std::move(vertexBuffer);
+	mesh.m_IndexBuffer  = std::move(indexBuffer);
 	mesh.m_IndexCount   = numIndices;
 	mesh.m_Valid        = true;
 
@@ -45,6 +44,8 @@ axm::GPUMesh axm::meshes::CreateMeshFromData(vku::VkState& vk,
 void axm::meshes::Bind(const GPUMesh& mesh, VkCommandBuffer cmd)
 {
 	PROFILE_SCOPE()
+	VKU_ASSERT(mesh.m_Valid && mesh.m_VertexBuffer.m_Owner != nullptr && mesh.m_IndexBuffer.m_Owner != nullptr,
+	           "Cannot bind an invalid or moved-from mesh");
 	VkDeviceSize offsets[] = {0};
 	vkCmdBindVertexBuffers(cmd, 0, 1, &mesh.m_VertexBuffer.m_GpuBuffer, offsets);
 	vkCmdBindIndexBuffer(cmd, mesh.m_IndexBuffer.m_GpuBuffer, 0, VK_INDEX_TYPE_UINT32);

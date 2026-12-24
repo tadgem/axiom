@@ -28,11 +28,24 @@ struct Texture
 	vku::Texture           m_Texture;
 	bool                   m_Valid = false;
 
-	NO_DISCARD VkImageView View() const { return m_Texture.m_ImageView; }
-	NO_DISCARD VkSampler   Sampler() const { return m_Texture.m_Sampler; }
-	NO_DISCARD VkFormat    Format() const { return m_Texture.m_Format; }
-	void                   Free(vku::VkState& vk);
-	static Texture         BAD();
+	NO_DISCARD bool        Valid() const { return m_Valid && m_Texture.m_Owner != nullptr; }
+	NO_DISCARD VkImageView View() const
+	{
+		VKU_ASSERT(Valid(), "Cannot access view of an invalid or moved-from texture");
+		return m_Texture.m_ImageView;
+	}
+	NO_DISCARD VkSampler Sampler() const
+	{
+		VKU_ASSERT(Valid(), "Cannot access sampler of an invalid or moved-from texture");
+		return m_Texture.m_Sampler;
+	}
+	NO_DISCARD VkFormat Format() const
+	{
+		VKU_ASSERT(Valid(), "Cannot access format of an invalid or moved-from texture");
+		return m_Texture.m_Format;
+	}
+	void           Free(vku::VkState& vk);
+	static Texture BAD();
 };
 
 struct CPUTextureData

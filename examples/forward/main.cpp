@@ -37,7 +37,7 @@ int main()
 
 	vku::RasterizationState rasterState = vku::defaults::DefaultRasterState;
 	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(
-            vk, cube, vertDesc, rasterState, vk.m_SwapchainImageRenderPass, vk.m_SwapChainImageExtent, 1);
+	        vk, cube, vertDesc, rasterState, vk.m_SwapchainImageRenderPass, vk.m_SwapChainImageExtent, 1);
 
 	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
 	AXM_LOG("Init took {} ms", msInitTime);
@@ -54,9 +54,8 @@ int main()
 			drawable.m_Mesh = entry.m_Mesh;
 			if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
 			{
-				drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-				                                  .m_TextureMaps[TextureMapType::Albedo]
-				                                  .m_Handle;
+				drawable.m_TextureAsset =
+				        model->m_Data.m_Materials[entry.m_MaterialIndex].m_TextureMaps[TextureMapType::Albedo].m_Handle;
 			}
 			drawable.m_Material = vku::Material::Create(vk, cube.m_Program);
 			drawable.m_Material.CreateBuffer(vk, 0, 0);
@@ -106,27 +105,17 @@ int main()
 				        for (auto& drawable : drawables)
 				        {
 					        vkCmdBindDescriptorSets(cmd,
-					                                VK_PIPELINE_BIND_POINT_GRAPHICS,
-					                                pipeline.m_PipelineLayout,
-					                                0,
-					                                1,
-					                                &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
-					                                0,
-					                                nullptr);
+							                        VK_PIPELINE_BIND_POINT_GRAPHICS,
+							                        pipeline.m_PipelineLayout,
+							                        0,
+							                        1,
+							                        &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
+							                        0,
+							                        nullptr);
 					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
 				        }
 
-				        auto      nvg     = init.m_Renderer.m_GPU->m_VK.m_NanoVG;
-				        const f32 width   = CAST(init.m_Window.m_Width, f32);
-				        const f32 height  = CAST(init.m_Window.m_Height, f32);
-
-				        NVGpaint  bgPaint = nvgRadialGradient(nvg,
-                                                             width * 0.5f,
-                                                             height * 0.5f,
-                                                             width * 0.2f,
-                                                             width * 0.7f,
-                                                             nvgRGBA(25, 30, 44, 255),
-                                                             nvgRGBA(10, 12, 18, 255));
+				        auto nvg = init.m_Renderer.m_GPU->m_VK.m_NanoVG;
 				        nvgEndFrame(nvg);
 
 				        vkCmdEndRenderPass(cmd);

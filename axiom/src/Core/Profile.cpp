@@ -364,7 +364,7 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 			ImGui::TableNextColumn();
 			ImGui::Text("%.4f ms", stats.m_MaxDuration / 1000000.0);
 			ImGui::TableNextColumn();
-			ImGui::Text("%llu", stats.m_Invocations);
+			ImGui::Text("%lld", static_cast<long long>(stats.m_Invocations));
 			ImGui::TableNextRow();
 			stats.m_ThisFrameDuration = 0.0f;
 			stats.m_Invocations       = 0;

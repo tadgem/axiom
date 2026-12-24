@@ -53,7 +53,7 @@ struct TestResult
 	}
 
 #define AXM_BEGIN_TESTS(suite_name)                                                                                    \
-	AXM_OVERRIDE_GLOBAL_NEW(false, false)                                                                              \
+	AXM_OVERRIDE_GLOBAL_NEW()                                                                                          \
 	int main()                                                                                                         \
 	{                                                                                                                  \
 		TestVector<axm::TestResult> sResults{};                                                                        \

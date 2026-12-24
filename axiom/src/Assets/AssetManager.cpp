@@ -229,9 +229,9 @@ void AssetManager::HandlePendingLoads(u16& remainingTasks)
 {
 	PROFILE_SCOPE()
 
-	auto bound = std::min(CAST(remainingTasks, size_t), p_QueuedLoads.size());
+	size_t bound = std::min(CAST(remainingTasks, size_t), p_QueuedLoads.size());
 
-	for (auto i = 0; i < bound; i++)
+	for (size_t i = 0; i < bound; i++)
 	{
 		auto&       loadInfo = p_QueuedLoads.front();
 		auto const* factory  = p_AssetFactories[loadInfo.m_AssetType].get();
@@ -250,8 +250,6 @@ void AssetManager::HandlePendingLoads(u16& remainingTasks)
 void AssetManager::HandleAsyncTasks(u16& remainingTasks)
 {
 	PROFILE_SCOPE()
-	auto bound = std::min(CAST(remainingTasks, size_t), p_InFlightLoads.size());
-
 	for (size_t i = 0; i < p_InFlightLoads.size() && remainingTasks > 0; i++)
 	{
 		if (IsFutureReady(p_InFlightLoads[i].m_Task))
@@ -296,8 +294,8 @@ void AssetManager::HandleAsyncTasks(u16& remainingTasks)
 void AssetManager::HandleTransients(u16& remainingTasks)
 {
 	PROFILE_SCOPE()
-	auto bound = std::min(CAST(remainingTasks, size_t), p_InFlightTransients.size());
-	for (auto i = 0; i < bound; i++)
+	size_t bound = std::min(CAST(remainingTasks, size_t), p_InFlightTransients.size());
+	for (size_t i = 0; i < bound; i++)
 	{
 		// Process one step of the first of the in flight transients
 		const auto type      = p_InFlightTransients.front().m_Transient->m_AssetType;
@@ -322,9 +320,9 @@ void AssetManager::HandleTransients(u16& remainingTasks)
 void AssetManager::HandleUnloads(u16& remainingTasks)
 {
 	PROFILE_SCOPE()
-	auto bound = std::min(CAST(remainingTasks, size_t), p_QueuedUnloads.size());
+	size_t bound = std::min(CAST(remainingTasks, size_t), p_QueuedUnloads.size());
 
-	for (auto i = 0; i < bound; i++)
+	for (size_t i = 0; i < bound; i++)
 	{
 		const auto  type   = p_QueuedUnloads.front().m_AssetType;
 		const auto& handle = p_QueuedUnloads.front();

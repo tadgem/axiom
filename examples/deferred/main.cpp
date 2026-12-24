@@ -7,14 +7,13 @@ static aml::Mat44 g_MVP;
 static Transform  g_Transform;
 static Camera     g_Cam;
 
-
 namespace
 {
 struct Drawable
 {
 	AssetHandle   m_TextureAsset;
 	Texture*      m_Texture = nullptr;
-	GPUMesh    m_Mesh;
+	GPUMesh       m_Mesh;
 	vku::Material m_Material;
 };
 }  // namespace
@@ -76,7 +75,7 @@ int main()
 
 	vku::RasterizationState rasterState = vku::defaults::DefaultRasterState;
 	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(
-            vk, gbufferShader, vertDesc, rasterState, fb.m_RenderPassInfo.m_RenderPass, fb.m_Resolution, 3);
+	        vk, gbufferShader, vertDesc, rasterState, fb.m_RenderPassInfo.m_RenderPass, fb.m_Resolution, 3);
 
 	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
 	AXM_LOG("Init took {} ms", msInitTime);
@@ -96,8 +95,8 @@ int main()
 			                              if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
 			                              {
 				                              drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-				                                                                .m_TextureMaps[TextureMapType::Albedo]
-				                                                                .m_Handle;
+											                                    .m_TextureMaps[TextureMapType::Albedo]
+											                                    .m_Handle;
 			                              }
 			                              drawable.m_Material = vku::Material::Create(vk, gbufferShader.m_Program);
 			                              drawable.m_Material.CreateBuffer(vk, 0, 0);
@@ -145,13 +144,13 @@ int main()
 				        for (auto& drawable : drawables)
 				        {
 					        vkCmdBindDescriptorSets(cmd,
-					                                VK_PIPELINE_BIND_POINT_GRAPHICS,
-					                                pipeline.m_PipelineLayout,
-					                                0,
-					                                1,
-					                                &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
-					                                0,
-					                                nullptr);
+							                        VK_PIPELINE_BIND_POINT_GRAPHICS,
+							                        pipeline.m_PipelineLayout,
+							                        0,
+							                        1,
+							                        &drawable.m_Material.m_DescriptorSets[0].m_Sets[frame],
+							                        0,
+							                        nullptr);
 					        meshes::DrawMesh(viewport, drawable.m_Mesh, cmd);
 				        }
 				        vkCmdEndRenderPass(cmd);
@@ -163,12 +162,12 @@ int main()
 				        const f32 width   = CAST(init.m_Window.m_Width, f32);
 				        const f32 height  = CAST(init.m_Window.m_Height, f32);
 				        NVGpaint  bgPaint = nvgRadialGradient(nvg,
-                                                             width * 0.5f,
-                                                             height * 0.5f,
-                                                             width * 0.2f,
-                                                             width * 0.7f,
-                                                             nvgRGBA(25, 30, 44, 255),
-                                                             nvgRGBA(10, 12, 18, 255));
+						                                      width * 0.5f,
+						                                      height * 0.5f,
+						                                      width * 0.2f,
+						                                      width * 0.7f,
+						                                      nvgRGBA(25, 30, 44, 255),
+						                                      nvgRGBA(10, 12, 18, 255));
 				        nvgBeginPath(nvg);
 				        nvgRect(nvg, 0, 0, width / 2.0f, height / 2.0f);
 				        nvgFillPaint(nvg, bgPaint);

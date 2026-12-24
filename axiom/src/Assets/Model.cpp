@@ -7,37 +7,6 @@
 #include "assimp/postprocess.h"
 #include "assimp/scene.h"
 
-static axm::TextureMapType GetTextureTypeFromAssimp(const aiTextureType& t)
-{
-	PROFILE_SCOPE()
-	switch (t)
-	{
-		case aiTextureType_DIFFUSE:
-		case aiTextureType_BASE_COLOR:
-			return axm::TextureMapType::Albedo;
-		case aiTextureType_NORMALS:
-			return axm::TextureMapType::Normal;
-		case aiTextureType_AMBIENT_OCCLUSION:
-			return axm::TextureMapType::AO;
-		case aiTextureType_SPECULAR:
-			return axm::TextureMapType::Specular;
-		case aiTextureType_METALNESS:
-			return axm::TextureMapType::Metallic;
-		case aiTextureType_HEIGHT:
-			return axm::TextureMapType::Height;
-		case aiTextureType_DISPLACEMENT:
-			return axm::TextureMapType::Displacement;
-		case aiTextureType_OPACITY:
-			return axm::TextureMapType::Opacity;
-		case aiTextureType_DIFFUSE_ROUGHNESS:
-			return axm::TextureMapType::Roughness;
-		case aiTextureType_EMISSIVE:
-			return axm::TextureMapType::Emissive;
-		default:
-			return axm::TextureMapType::Unknown;
-	}
-}
-
 static aiTextureType GetAssimpTextureType(const axm::TextureMapType& t)
 {
 	PROFILE_SCOPE()
@@ -149,7 +118,7 @@ void PushBonesToVertexBuffer(axm::GPUMesh::VertexBones b)
 	PROFILE_SCOPE()
 	u8* begin = g_VertexDataCommitBuffer.data() + g_VertexDataCommitBuffer.size();
 
-	for (auto i = 0; i < sizeof(b); i++)
+	for (size_t i = 0; i < sizeof(b); i++)
 	{
 		g_VertexDataCommitBuffer.push_back(0);
 	}
@@ -167,7 +136,7 @@ void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 	g_IndexDataCommitBuffer.clear();
 	g_IndexDataCommitBuffer.reserve(CAST(mesh->mNumFaces * 3, size_t));
 
-	for (auto i = 0; i < mesh->mNumVertices; i++)
+	for (size_t i = 0; i < mesh->mNumVertices; i++)
 	{
 		// positions
 		PushFloatToVertexBuffer(mesh->mVertices[i].x);
@@ -194,10 +163,10 @@ void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 			GPUMesh::VertexBones vertexBones = {};
 
 			auto                 count       = 0;
-			for (auto b = 0; b < mesh->mNumBones; b++)
+			for (size_t b = 0; b < mesh->mNumBones; b++)
 			{
 				aiBone* bone = mesh->mBones[b];
-				for (auto w = 0; w < bone->mNumWeights; w++)
+				for (size_t w = 0; w < bone->mNumWeights; w++)
 				{
 					if (bone->mWeights[w].mVertexId == i)
 					{
@@ -212,7 +181,7 @@ void ProcessSkeletalMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 		}
 	}
 
-	for (auto i = 0; i < mesh->mNumFaces; i++)
+	for (size_t i = 0; i < mesh->mNumFaces; i++)
 	{
 		if (mesh->mFaces[i].mNumIndices != 3)
 		{
@@ -246,7 +215,7 @@ void ProcessStaticMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 
 	AXM_LOG("Processing mesh {}", String(mesh->mName.C_Str()));
 
-	for (auto i = 0; i < mesh->mNumVertices; i++)
+	for (size_t i = 0; i < mesh->mNumVertices; i++)
 	{
 		// positions
 		PushFloatToVertexBuffer(mesh->mVertices[i].x);
@@ -269,7 +238,7 @@ void ProcessStaticMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 		}
 	}
 
-	for (auto i = 0; i < mesh->mNumFaces; i++)
+	for (size_t i = 0; i < mesh->mNumFaces; i++)
 	{
 		if (mesh->mFaces[i].mNumIndices != 3)
 		{
@@ -357,13 +326,13 @@ axm::DynArray<axm::AssetLoadInfo> axm::ModelAssetFactory::ProcessSceneMaterials(
 	PROFILE_SCOPE();
 	DynArray<AssetLoadInfo> texturesToLoad = {};
 
-	for (auto i = 0; i < scene->mNumMaterials; i++)
+	for (size_t i = 0; i < scene->mNumMaterials; i++)
 	{
 		const auto*          material = scene->mMaterials[i];
 
 		Model::MaterialEntry entry    = {};
 
-		for (auto j = 0; j < TextureMapType::Count; j++)
+		for (size_t j = 0; j < static_cast<size_t>(TextureMapType::Count); j++)
 		{
 			auto mapType            = CAST(j, TextureMapType);
 			const auto& [map, path] = GetMaterialTexture(directory, material, GetAssimpTextureType(mapType), mapType);

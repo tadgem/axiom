@@ -22,7 +22,7 @@ public:
 		auto* b = dynamic_cast<TestBinaryAsset*>(asset);
 		AXM_DELETE(TestBinaryAsset, b);
 	}
-	void ProcessAssetTransient(AssetTransient* data) const override {}
+	void ProcessAssetTransient(AssetTransient* data) const override { (void) data; }
 	~TestAssetFactory() override = default;
 };
 
@@ -33,10 +33,11 @@ public:
 
 	NO_DISCARD AssetLoadResult LoadAsset(const Filesystem::path& path) const override
 	{
+		(void) path;
 		return AssetLoadResult{.m_Next = AssetErrorMessage{.m_Message = "ERROR"}};
 	}
-	void UnloadAsset(Asset* asset) const override {}
-	void ProcessAssetTransient(AssetTransient* data) const override {}
+	void UnloadAsset(Asset* asset) const override { (void) asset; }
+	void ProcessAssetTransient(AssetTransient* data) const override { (void) data; }
 	~FailAssetFactory() override = default;
 };
 }  // namespace

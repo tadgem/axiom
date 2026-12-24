@@ -190,7 +190,7 @@ void axm::Input::HandleFrameInputEvent(SDL_Event& e)
 			return;
 		}
 
-		p_GamepadsState[index].m_AxisState.m_AxisValues[e.gaxis.axis] = CAST(e.gaxis.value, float);
+		p_GamepadsState[index].m_AxisState.m_AxisValues[static_cast<size_t>(axis)] = CAST(e.gaxis.value, float);
 	}
 
 	if (e.type == SDL_EVENT_GAMEPAD_REMOVED)

@@ -58,10 +58,10 @@ axm::Texture axm::textures::CreateTexture2D(GPU&        gpu,
 	const VkDeviceSize imageSize = static_cast<VkDeviceSize>(w * h * vku::textures::GetFormatSize(format));
 
 	vku::MappedBuffer  staging   = vku::buffers::CreateMappedBuffer(
-            vk,
-            imageSize,
-            VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+	        vk,
+	        imageSize,
+	        VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+	        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 	std::memcpy(staging.m_MappedAddr, data, static_cast<size_t>(imageSize));
 
 	vku::textures::TransitionImageLayout(

@@ -5,6 +5,9 @@ add_library(axiom STATIC
         ${AXM_SRCS}
 )
 
+set_warnings_as_errors(axiom)
+suppress_warnings_as_errors_sources(${THIRD_PARTY_DIRS}/imguizmo/ImGuizmo.cpp)
+
 target_link_libraries(axiom PUBLIC
         vku
         vku-sdl

@@ -89,18 +89,18 @@ struct PosNormalUVBone
 		desc.m_AttributeDescriptions.push_back(uv);
 
 		VkVertexInputAttributeDescription bonesIdx{};
-		uv.binding  = 0;
-		uv.location = 3;
-		uv.format   = VK_FORMAT_R16G16B16A16_UINT;
-		uv.offset   = static_cast<uint32_t>(offsetof(PosNormalUVBone, m_Bones.m_BoneIndex));
+		bonesIdx.binding  = 0;
+		bonesIdx.location = 3;
+		bonesIdx.format   = VK_FORMAT_R16G16B16A16_UINT;
+		bonesIdx.offset   = static_cast<uint32_t>(offsetof(PosNormalUVBone, m_Bones.m_BoneIndex));
 		desc.m_AttributeDescriptions.push_back(bonesIdx);
 
 		VkVertexInputAttributeDescription bonesWeight{};
-		uv.binding  = 0;
-		uv.location = 4;
-		uv.format   = VK_FORMAT_R16G16B16A16_UNORM;
-		uv.offset   = static_cast<uint32_t>(offsetof(PosNormalUVBone, m_Bones.m_BoneWeight));
-		desc.m_AttributeDescriptions.push_back(bonesIdx);
+		bonesWeight.binding  = 0;
+		bonesWeight.location = 4;
+		bonesWeight.format   = VK_FORMAT_R16G16B16A16_UNORM;
+		bonesWeight.offset   = static_cast<uint32_t>(offsetof(PosNormalUVBone, m_Bones.m_BoneWeight));
+		desc.m_AttributeDescriptions.push_back(bonesWeight);
 
 		return desc;
 	}

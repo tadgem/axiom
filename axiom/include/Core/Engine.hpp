@@ -23,7 +23,7 @@ public:
 	Unique<vfspp::VirtualFileSystem> m_FileSystem;
 	AssetManager                     m_AssetManager;
 	ECSDispatcher                    m_ECS;
-	DynArray<Scene>					 m_Scenes;
+	DynArray<Scene>                  m_Scenes;
 	Window                           m_Window;
 	Renderer                         m_Renderer;
 	Input                            m_Input;

@@ -4,7 +4,7 @@
 #include "Core/Profile.hpp"
 
 axm::Shader::Shader(vku::VkState& vk, const String& vertPath, const String& fragPath)
-    : m_VertexPath(vertPath), m_FragmentPath(fragPath), m_IsCompute(false)
+    : m_IsCompute(false), m_VertexPath(vertPath), m_FragmentPath(fragPath)
 {
 	PROFILE_SCOPE()
 	m_Program = vku::ShaderProgram::CreateGraphicsFromSourcePath(vk, m_VertexPath.c_str(), m_FragmentPath.c_str());
@@ -15,7 +15,7 @@ axm::Shader::Shader(vku::VkState& vk, const String& vertPath, const String& frag
 	}
 }
 
-axm::Shader::Shader(vku::VkState& vk, const String& computePath) : m_ComputePath(computePath), m_IsCompute(true)
+axm::Shader::Shader(vku::VkState& vk, const String& computePath) : m_IsCompute(true), m_ComputePath(computePath)
 {
 	PROFILE_SCOPE()
 	m_Program = vku::ShaderProgram::CreateComputeFromSourcePath(vk, m_ComputePath.c_str());

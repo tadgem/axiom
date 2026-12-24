@@ -6,6 +6,33 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build static libraries" FORCE)
 
+enable_testing()
+
+include(cmake/AxiomUtils.cmake)
+
+find_program(AXIOM_CLANG_FORMAT NAMES clang-format)
+if(AXIOM_CLANG_FORMAT)
+    add_custom_target(format
+            COMMAND ${CMAKE_COMMAND}
+                    -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+                    -DAXIOM_FORMAT_IN_PLACE=ON
+                    -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake
+            COMMENT "Formatting Axiom C++ sources with clang-format"
+            VERBATIM)
+
+    add_custom_target(check-format
+            COMMAND ${CMAKE_COMMAND}
+                    -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+                    -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake
+            COMMENT "Checking Axiom C++ source formatting with clang-format"
+            VERBATIM)
+
+    add_test(NAME format-check
+            COMMAND ${CMAKE_COMMAND}
+                    -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+                    -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake)
+endif()
+
 if (MSVC)
     add_compile_options(/Zc:preprocessor)
 endif ()
@@ -26,9 +53,9 @@ add_subdirectory(external/third_party/mimalloc)
 # own examples are not built as part of axiom.
 set(VKU_ENABLE_SLANG OFF CACHE BOOL "" FORCE)
 set(VKU_RT_SHADER_COMPILATION ON CACHE BOOL "" FORCE)
-set(VKU_RT_SHADER_COMPILATION ON CACHE BOOL "" FORCE)
 set(VKU_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_MINIZIP ON CACHE BOOL "" FORCE)
+set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory(external/submodules/vku)
 
 # ImGuiZmo (the rest of the ImGui stack comes from vku).
@@ -57,7 +84,6 @@ set(SINGLE_HEADER_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party/
 # AXIOM
 set(AXIOM_RESOURCES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/resources)
 add_subdirectory(axiom)
-include(cmake/AxiomUtils.cmake)
 
 # TODO : Allow tests and examples to be defined in subdirectories
 # issue with required DLLs not being copied to correct directory

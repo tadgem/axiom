@@ -35,7 +35,6 @@ private:
 class ISystem
 {
 public:
-
 	const str_hash m_Hash;
 
 	explicit ISystem(const str_hash& hash) : m_Hash(hash) {}

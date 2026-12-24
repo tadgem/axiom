@@ -7,6 +7,7 @@ void OnProcessTextureAssetTransient(axm::AssetTransient* data)
 {
 	PROFILE_SCOPE()
 	using namespace axm;
+	(void) data;
 }
 
 axm::TextureAssetFactory::TextureAssetFactory(vfspp::VirtualFileSystem& vfs, GPU& gpu)
@@ -74,13 +75,16 @@ void axm::TextureAssetFactory::ProcessAssetTransient(AssetTransient* data) const
 	TextureAsset* tex       = transient->GetConcreteAsset();
 
 	tex->m_Data             = textures::CreateTexture2D(m_GPU,
-                                            transient->m_TransientData.m_Data,
-                                            VK_FORMAT_R8G8B8A8_UNORM,
-                                            transient->m_TransientData.m_Width,
-                                            transient->m_TransientData.m_Height);
+	                                                    transient->m_TransientData.m_Data,
+	                                                    VK_FORMAT_R8G8B8A8_UNORM,
+	                                                    transient->m_TransientData.m_Width,
+	                                                    transient->m_TransientData.m_Height);
 	transient->m_TransientData.Release();
 
 	transient->m_CurrentStep++;
 }
 
-void axm::TextureAssetFactory::OnTransientComplete(AssetTransient* data) const {}
+void axm::TextureAssetFactory::OnTransientComplete(AssetTransient* data) const
+{
+	(void) data;
+}

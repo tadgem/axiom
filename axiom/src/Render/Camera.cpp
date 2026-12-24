@@ -1,4 +1,5 @@
 #include "Render/Camera.hpp"
+
 #include "Core/Profile.hpp"
 #include "Core/Utils.hpp"
 using namespace axm;
@@ -42,7 +43,6 @@ aml::Mat44 axm::Camera::GetProjectionMatrix() const
 aml::Mat44 axm::Camera::GetViewMatrix() const
 {
 	PROFILE_SCOPE()
-	static const aml::Vec3 IDENTITY_SCALE = {1.0f, 1.0f, 1.0f};
 	return Utils::CreateViewMatrix(m_Transform.m_Position, m_Transform.m_Euler);
 }
 axm::FlyCamController::FlyCamController(const Input& input, const Window& window) : m_Input(input), m_Window(window) {}

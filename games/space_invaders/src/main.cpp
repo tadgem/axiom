@@ -26,8 +26,8 @@ int main()
 	auto             cam_rot          = aml::Vec3(0.0f, 0.0f, 0.0f);
 
 	game.m_Engine.m_AssetManager.WaitAllAssets();
-	AXM_LOG("All assets loaded")
-	AXM_LOG("Initializing scene")
+	AXM_LOG_INFO("All assets loaded")
+	AXM_LOG_INFO("Initializing scene")
 
 	ModelAsset* enemyUfoBronzeAsset = game.m_Engine.m_AssetManager.GetAsset<ModelAsset>(enemyUfoBronzeHandle);
 	ModelAsset* enemyUfoSilverAsset = game.m_Engine.m_AssetManager.GetAsset<ModelAsset>(enemyUfoSilverHandle);
@@ -168,7 +168,7 @@ int main()
 		game.m_Engine.PostFrame();
 	}
 
-	AXM_LOG("Engine no longer running")
+	AXM_LOG_INFO("Engine no longer running")
 
 	game.Free();
 }

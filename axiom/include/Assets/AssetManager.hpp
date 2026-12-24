@@ -82,7 +82,7 @@ public:
 		static_assert(std::is_base_of<AssetFactory, T>() && "Provided type is not an AssetFactory");
 		if (p_AssetFactories.contains(AssetTypeEnum))
 		{
-			AXM_LOG("Asset Manager : Already have a provided factory for type {}", typeid(AssetTypeEnum).name());
+			AXM_LOG_INFO("Asset Manager : Already have a provided factory for type {}", typeid(AssetTypeEnum).name());
 			return static_cast<T*>(p_AssetFactories[AssetTypeEnum].get());
 		}
 
@@ -91,12 +91,12 @@ public:
 		return static_cast<T*>(p_AssetFactories[AssetTypeEnum].get());
 	}
 
-	AssetHandle LoadAsset(const Path& path, const AssetType& assetType, const OnLoadedFn& onLoaded = nullptr);
-	void        UnloadAsset(const AssetHandle& handle);
-	Asset*      GetAsset(const AssetHandle& handle);
+	AssetHandle       LoadAsset(const Path& path, const AssetType& assetType, const OnLoadedFn& onLoaded = nullptr);
+	void              UnloadAsset(const AssetHandle& handle);
+	NO_DISCARD Asset* GetAsset(const AssetHandle& handle);
 
 	template <typename AssetType>
-	AssetType* GetAsset(const AssetHandle& handle)
+	NO_DISCARD AssetType* GetAsset(const AssetHandle& handle)
 	{
 		static_assert(std::is_base_of<Asset, AssetType>() && "Provided type is not an asset");
 		auto* a = GetAsset(handle);
@@ -108,7 +108,7 @@ public:
 	}
 
 	template <typename AssetType>
-	AssetType* GetAsset(const String& path)
+	NO_DISCARD AssetType* GetAsset(std::string_view path)
 	{
 		static_assert(std::is_base_of<Asset, AssetType>() && "Provided type is not an asset");
 
@@ -121,21 +121,21 @@ public:
 		return nullptr;
 	}
 
-	AssetState      GetAssetLoadProgress(const AssetHandle& handle);
+	NO_DISCARD AssetState GetAssetLoadProgress(const AssetHandle& handle);
 
-	NO_DISCARD bool AnyAssetsLoading() const;
-	NO_DISCARD bool AnyAssetsUnloading() const;
+	NO_DISCARD bool       AnyAssetsLoading() const;
+	NO_DISCARD bool       AnyAssetsUnloading() const;
 
 	/// <summary>
 	/// Synchronous calls that will wait until
 	/// all pending asset manager loads /unloads are finished
 	/// </summary>
-	void            WaitAllAssets();
-	void            WaitAllUnloads();
-	void            UnloadAllAssets();
+	void                  WaitAllAssets();
+	void                  WaitAllUnloads();
+	void                  UnloadAllAssets();
 
-	void            Update();
-	void            Shutdown();
+	void                  Update();
+	void                  Shutdown();
 
 protected:
 	friend struct Engine;

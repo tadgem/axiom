@@ -40,8 +40,8 @@ int main()
 	        vk, cube, vertDesc, rasterState, vk.m_SwapchainImageRenderPass, vk.m_SwapChainImageExtent, 1);
 
 	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
-	AXM_LOG("Init took {} ms", msInitTime);
-	AXM_LOG("Starting Axiom Main Loop");
+	AXM_LOG_INFO("Init took {} ms", msInitTime);
+	AXM_LOG_INFO("Starting Axiom Main Loop");
 
 	auto drawables = DynArray<Drawable>{};
 

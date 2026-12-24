@@ -14,7 +14,7 @@ class TransformSystem : public ISystem
 {
 public:
 	TransformSystem() : ISystem(HashString("TransformSystem")) {}
-	virtual ~TransformSystem() {}
+	~TransformSystem() override = default;
 	void InitSystem() override;
 	void InitScene(Scene& scene) override;
 	void Update(Scene& scene) override;

@@ -70,7 +70,7 @@ SpaceInvaders::Game SpaceInvaders::CreateGame()
 	        vk, main_shader, vertDesc, rasterState, vk.m_SwapchainImageRenderPass, vk.m_SwapChainImageExtent, 1);
 
 	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
-	AXM_LOG("Init took {} ms", msInitTime);
+	AXM_LOG_INFO("Init took {} ms", msInitTime);
 
 	DynArray<Drawable> drawables = {};
 	drawables.reserve(256);

@@ -39,7 +39,7 @@ public:
 
 	explicit ISystem(const str_hash& hash) : m_Hash(hash) {}
 
-	virtual ~ISystem() {}
+	virtual ~ISystem()                         = default;
 	virtual void InitSystem()                  = 0;
 	virtual void InitScene(Scene& scene)       = 0;
 	virtual void Update(Scene& scene)          = 0;

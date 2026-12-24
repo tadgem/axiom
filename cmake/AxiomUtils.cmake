@@ -16,16 +16,16 @@ function(suppress_warnings_as_errors_sources)
     endif ()
 endfunction()
 
-function(add_axiom_target name src)
-    add_executable(${name} "${src}")
+function(add_axiom_target name)
+    add_executable(${name} ${ARGN})
     set_warnings_as_errors(${name})
     target_link_libraries(${name} PRIVATE axiom)
     target_include_directories(${name} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${AXIOM_INCLUDES})
 
 endfunction()
 
-function(add_axiom_example name src)
-    add_axiom_target(${name} "${src}")
+function(add_axiom_example name)
+    add_axiom_target(${name} ${ARGN})
 
     add_custom_command(
             TARGET ${name} PRE_BUILD
@@ -36,8 +36,8 @@ function(add_axiom_example name src)
     )
 endfunction()
 
-function(add_axiom_game name src res_dir)
-    add_axiom_example(${name} ${src})
+function(add_axiom_game name res_dir)
+    add_axiom_example(${name} ${ARGN})
 
     add_custom_command(
             TARGET ${name} PRE_BUILD
@@ -48,8 +48,8 @@ function(add_axiom_game name src res_dir)
     )
 endfunction()
 
-function(add_axiom_test name src)
-    add_axiom_target(${name} ${src})
+function(add_axiom_test name)
+    add_axiom_target(${name} ${ARGN})
     add_test(NAME ${name} COMMAND ${name})
 
     add_custom_command(

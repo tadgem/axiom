@@ -34,6 +34,8 @@
 /.idea
 /.idea
 .vs/
-out/
-build/
-build-ninja/
+/out/
+/build/
+/build-*/
+/cmake-build-*/
+/cmake/bin/

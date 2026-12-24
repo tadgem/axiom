@@ -7,6 +7,7 @@
 #include <memory>
 #include <span>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <variant>
@@ -84,7 +85,7 @@ namespace Filesystem = std::filesystem;
 
 using Path           = Filesystem::path;
 
-str_hash HashString(const String& input);
+NO_DISCARD str_hash HashString(std::string_view input);
 
-str_hash HashPath(const Filesystem::path& path);
+str_hash            HashPath(const Filesystem::path& path);
 }  // namespace axm

@@ -20,7 +20,7 @@ public:
 
 	// Recompiles from the recorded paths into a new program. On failure the
 	// existing program is kept and false is returned.
-	bool               Reload(vku::VkState& vk);
+	NO_DISCARD bool    Reload(vku::VkState& vk);
 
 	// Destroys the underlying shader modules and descriptor set layout.
 	void               Free(vku::VkState& vk);

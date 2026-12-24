@@ -1,2 +1,5 @@
-    add_axiom_example(axiom-example-deferred deferred/main.cpp)
-    add_axiom_example(axiom-example-forward forward/main.cpp)
+file(GLOB_RECURSE AXIOM_EXAMPLE_DEFERRED_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/deferred/*.cpp)
+file(GLOB_RECURSE AXIOM_EXAMPLE_FORWARD_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/forward/*.cpp)
+
+add_axiom_example(axiom-example-deferred ${AXIOM_EXAMPLE_DEFERRED_SOURCES})
+add_axiom_example(axiom-example-forward ${AXIOM_EXAMPLE_FORWARD_SOURCES})

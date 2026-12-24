@@ -30,7 +30,7 @@ axm::AssetLoadResult axm::TextureAssetFactory::LoadAsset(const Filesystem::path&
 	file->Read(data);
 	file->Close();
 
-	auto cpuTexture = textures::LoadCPUTextureDataFromMemory(data.data(), data.size());
+	auto cpuTexture = textures::LoadCPUTextureDataFromMemory(data);
 
 	if (!cpuTexture.m_Data)
 	{

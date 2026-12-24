@@ -46,10 +46,11 @@ struct CPUTextureData
 namespace textures
 {
 
-	CPUTextureData LoadCPUTextureDataFromMemory(void* data, size_t length);
-	CPUTextureData LoadCPUTextureDataFromFile(const Filesystem::path& path);
+	NO_DISCARD CPUTextureData LoadCPUTextureDataFromMemory(std::span<const u8> data);
+	NO_DISCARD CPUTextureData LoadCPUTextureDataFromFile(const Filesystem::path& path);
 
-	Texture CreateTexture2D(GPU& gpu, const void* data, VkFormat format, u32 w, u32 h, const char* label = "UNKNOWN");
+	NO_DISCARD Texture
+	CreateTexture2D(GPU& gpu, const void* data, VkFormat format, u32 w, u32 h, const char* label = "UNKNOWN");
 
 }  // namespace textures
 

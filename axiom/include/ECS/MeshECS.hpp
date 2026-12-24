@@ -15,7 +15,7 @@ class MeshSystem : public ISystem
 {
 public:
 	MeshSystem() : ISystem(HashString("MeshSystem")) {}
-	virtual ~MeshSystem() {}
+	~MeshSystem() override = default;
 
 	void InitSystem() override;
 	void InitScene(Scene& scene) override;

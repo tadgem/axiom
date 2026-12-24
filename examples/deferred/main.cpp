@@ -78,8 +78,8 @@ int main()
 	        vk, gbufferShader, vertDesc, rasterState, fb.m_RenderPassInfo.m_RenderPass, fb.m_Resolution, 3);
 
 	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
-	AXM_LOG("Init took {} ms", msInitTime);
-	AXM_LOG("Starting Axiom Main Loop");
+	AXM_LOG_INFO("Init took {} ms", msInitTime);
+	AXM_LOG_INFO("Starting Axiom Main Loop");
 
 	auto drawables = DynArray<Drawable>{};
 

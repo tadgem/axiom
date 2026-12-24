@@ -84,13 +84,13 @@ void axm::CPUTextureData::Release() const
 	stbi_image_free(m_Data);
 }
 
-axm::CPUTextureData axm::textures::LoadCPUTextureDataFromMemory(void* data, size_t length)
+axm::CPUTextureData axm::textures::LoadCPUTextureDataFromMemory(std::span<const u8> data)
 {
 	PROFILE_SCOPE()
 	int texWidth = 0, texHeight = 0, texChannels = 0;
 	stbi_set_flip_vertically_on_load_thread(true);
 	auto* pixels = stbi_load_from_memory(
-	        CAST(data, stbi_uc const*), CAST(length, int), &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
+	        data.data(), static_cast<int>(data.size()), &texWidth, &texHeight, &texChannels, STBI_rgb_alpha);
 
 	return {.m_Data        = pixels,
 	        .m_Width       = CAST(texWidth, u32),

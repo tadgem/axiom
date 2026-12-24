@@ -1,4 +1,4 @@
-#include "../include/Assets/AssetManager.hpp"
+#include "../../include/Assets/AssetManager.hpp"
 
 #include "Core/Maths.hpp"
 #include "Core/Profile.hpp"

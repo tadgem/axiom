@@ -14,6 +14,7 @@ struct MeshComponent
 class MeshSystem : public ISystem
 {
 public:
+	MeshSystem() : ISystem(HashString("MeshSystem")) {}
 	virtual ~MeshSystem() {}
 
 	void InitSystem() override;

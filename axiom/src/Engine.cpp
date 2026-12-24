@@ -151,6 +151,7 @@ bool axm::AxiomEngine::PreFrame()
 	              1.0);
 	Im3d::NewFrame();
 
+
 	return m_Renderer.m_GPU->m_VK.m_FrameValid;
 }
 

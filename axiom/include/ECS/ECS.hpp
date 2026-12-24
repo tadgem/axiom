@@ -29,12 +29,17 @@ public:
 private:
 	friend class Entity;
 
-	flecs::entity GenerateEntityHandle();
+	flecs::entity GenerateEntityHandle() const;
 };
 
 class ISystem
 {
 public:
+
+	const str_hash m_Hash;
+
+	explicit ISystem(const str_hash& hash) : m_Hash(hash) {}
+
 	virtual ~ISystem() {}
 	virtual void InitSystem()                  = 0;
 	virtual void InitScene(Scene& scene)       = 0;
@@ -46,20 +51,4 @@ public:
 	virtual bool Deserialize(const json& json) = 0;
 };
 
-class ECSDispatcher
-{
-private:
-	DynArray<Unique<ISystem>> m_Systems;
-
-public:
-	template <typename SystemType, typename... Args>
-	ISystem& AddSystem(Args&&... args)
-	{
-		static_assert(std::is_base_of_v<ISystem, SystemType> && "Type is not a derivative of ISystem");
-		SystemType* sys = AXM_NEW(SystemType, std::forward<Args>(args)...);
-		m_Systems.push_back(Unique<ISystem>(sys));
-
-		return *m_Systems.back().get();
-	}
-};
 }  // namespace axm

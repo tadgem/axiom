@@ -18,8 +18,8 @@ set(MI_BUILD_STATIC ON CACHE BOOL "" FORCE)
 set(MI_BUILD_OBJECT OFF CACHE BOOL "" FORCE)
 set(MI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(MI_OVERRIDE OFF CACHE BOOL "" FORCE)
-set(MIMALLOC_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/mimalloc/include)
-add_subdirectory(third_party/mimalloc)
+set(MIMALLOC_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party/mimalloc/include)
+add_subdirectory(external/third_party/mimalloc)
 
 # vku (Vulkan helper library) - provides SDL3, assimp, glm, volk, imgui, nanovg,
 # im3d and runtime GLSL compilation via shaderc. Slang is disabled and vku's
@@ -29,30 +29,30 @@ set(VKU_RT_SHADER_COMPILATION ON CACHE BOOL "" FORCE)
 set(VKU_RT_SHADER_COMPILATION ON CACHE BOOL "" FORCE)
 set(VKU_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_MINIZIP ON CACHE BOOL "" FORCE)
-add_subdirectory(submodules/vku)
+add_subdirectory(external/submodules/vku)
 
 # ImGuiZmo (the rest of the ImGui stack comes from vku).
-add_subdirectory(third_party/imguizmo)
+add_subdirectory(external/third_party/imguizmo)
 
 # Flecs
 set(FLECS_SHARED OFF CACHE BOOL "" FORCE)
 set(FLECS_STATIC ON CACHE BOOL "" FORCE)
-add_subdirectory(submodules/flecs)
+add_subdirectory(external/submodules/flecs)
 
 # Jolt
 set(JPH_USE_DX12 OFF CACHE BOOL "" FORCE)
 set(JPH_BUILD_SHARED_LIBS OFF CACHE BOOL "Disable Jolt shared libs" FORCE)
 set(OVERRIDE_CXX_FLAGS OFF CACHE BOOL "Disable Jolt overriding CXX flags" FORCE)
 set(USE_STATIC_MSVC_RUNTIME_LIBRARY OFF CACHE BOOL "Disable Jolt static MSVC runtime library" FORCE)
-add_subdirectory(submodules/jolt/Build)
+add_subdirectory(external/submodules/jolt/Build)
 
 # VFSPP
-add_subdirectory(submodules/vfspp)
+add_subdirectory(external/submodules/vfspp)
 
 # Third Party Dirs
-set(SUBMODULE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/submodules)
-set(THIRD_PARTY_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/third_party)
-set(SINGLE_HEADER_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/third_party/single_headers)
+set(SUBMODULE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/submodules)
+set(THIRD_PARTY_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party)
+set(SINGLE_HEADER_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party/single_headers)
 
 # AXIOM
 set(AXIOM_RESOURCES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/resources)

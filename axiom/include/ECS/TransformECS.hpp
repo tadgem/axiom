@@ -13,7 +13,7 @@ struct TransformMatrix
 class TransformSystem : public ISystem
 {
 public:
-	TransformSystem() = default;
+	TransformSystem() : ISystem(HashString("TransformSystem")) {}
 	virtual ~TransformSystem() {}
 	void InitSystem() override;
 	void InitScene(Scene& scene) override;

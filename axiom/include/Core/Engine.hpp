@@ -4,7 +4,7 @@
 #include "Core/STL.hpp"
 #include "Core/Timer.hpp"
 #include "Core/Window.hpp"
-#include "ECS/ECS.hpp"
+#include "ECS/Dispatcher.hpp"
 #include "Render/Renderer.hpp"
 #include "SDL3/SDL.h"
 #include "vfspp/NativeFileSystem.hpp"
@@ -23,6 +23,7 @@ public:
 	Unique<vfspp::VirtualFileSystem> m_FileSystem;
 	AssetManager                     m_AssetManager;
 	ECSDispatcher                    m_ECS;
+	DynArray<Scene>					 m_Scenes;
 	Window                           m_Window;
 	Renderer                         m_Renderer;
 	Input                            m_Input;

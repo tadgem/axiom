@@ -14,7 +14,7 @@ void axm::Scene::DestroyEntity(const Entity& entity)
 	m_World.delete_with(entity.m_Entity);
 }
 
-flecs::entity axm::Scene::GenerateEntityHandle()
+flecs::entity axm::Scene::GenerateEntityHandle() const
 {
 	PROFILE_SCOPE()
 	return m_World.entity();

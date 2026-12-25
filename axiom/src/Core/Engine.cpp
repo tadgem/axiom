@@ -11,9 +11,7 @@
 #include "ImGuizmo.h"
 #include "SDL3/SDL.h"
 #include "VkSDL.h"
-#include "backends/imgui_impl_vulkan.h"
 #include "imgui.h"
-#include "nanovg.h"
 #include "vfspp/NativeFileSystem.hpp"
 #include "vfspp/VirtualFileSystem.hpp"
 #include "vku/Init.h"
@@ -21,64 +19,157 @@
 
 axm::AxiomEngine::AxiomEngine() : m_FileSystem(MakeUnique<vfspp::VirtualFileSystem>()), m_AssetManager(*m_FileSystem) {}
 
-axm::AxiomEngine axm::AxiomEngine::Init()
+axm::Renderer& axm::AxiomEngine::Renderer()
+{
+	return m_Renderer;
+}
+
+const axm::Renderer& axm::AxiomEngine::Renderer() const
+{
+	return m_Renderer;
+}
+
+axm::GPU& axm::AxiomEngine::GPU()
+{
+	return *m_Renderer.m_GPU;
+}
+
+const axm::GPU& axm::AxiomEngine::GPU() const
+{
+	return *m_Renderer.m_GPU;
+}
+
+vku::VkState& axm::AxiomEngine::VK()
+{
+	return GPU().VK();
+}
+
+const vku::VkState& axm::AxiomEngine::VK() const
+{
+	return GPU().VK();
+}
+
+axm::AssetManager& axm::AxiomEngine::Assets()
+{
+	return m_AssetManager;
+}
+
+const axm::AssetManager& axm::AxiomEngine::Assets() const
+{
+	return m_AssetManager;
+}
+
+axm::Input& axm::AxiomEngine::GetInput()
+{
+	return m_Input;
+}
+
+axm::Window& axm::AxiomEngine::GetWindow()
+{
+	return m_Window;
+}
+
+bool axm::AxiomEngine::Running() const
+{
+	return m_Running;
+}
+
+bool axm::AxiomEngine::InitializeRenderer()
 {
 	PROFILE_SCOPE()
+	if (!m_Renderer.Initialize())
+	{
+		return false;
+	}
 
-	AxiomEngine    engine   = {};
+	vku::VkState&      vk       = VK();
+	constexpr uint32_t MAX_MIPS = 16;
+	Samplers&          samplers = m_Renderer.GetGPU().GetSamplers();
 
-	const uint32_t MAX_MIPS = 16;
+	vku::textures::CreateImageSampler(
+	        vk, MAX_MIPS, VK_FILTER_LINEAR, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, samplers.m_LinearClampSampler);
+	vku::textures::CreateImageSampler(
+	        vk, MAX_MIPS, VK_FILTER_LINEAR, VK_SAMPLER_ADDRESS_MODE_REPEAT, samplers.m_LinearWrapSampler);
+	vku::textures::CreateImageSampler(
+	        vk, MAX_MIPS, VK_FILTER_NEAREST, VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, samplers.m_NearestClampSampler);
+	vku::textures::CreateImageSampler(
+	        vk, MAX_MIPS, VK_FILTER_NEAREST, VK_SAMPLER_ADDRESS_MODE_REPEAT, samplers.m_NearestWrapSampler);
+	return true;
+}
 
-	vku::textures::CreateImageSampler(engine.m_Renderer.m_GPU->m_VK,
-	                                  MAX_MIPS,
-	                                  VK_FILTER_LINEAR,
-	                                  VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
-	                                  engine.m_Renderer.m_GPU->m_Samplers.m_LinearClampSampler);
-	vku::textures::CreateImageSampler(engine.m_Renderer.m_GPU->m_VK,
-	                                  MAX_MIPS,
-	                                  VK_FILTER_LINEAR,
-	                                  VK_SAMPLER_ADDRESS_MODE_REPEAT,
-	                                  engine.m_Renderer.m_GPU->m_Samplers.m_LinearWrapSampler);
-	vku::textures::CreateImageSampler(engine.m_Renderer.m_GPU->m_VK,
-	                                  MAX_MIPS,
-	                                  VK_FILTER_NEAREST,
-	                                  VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
-	                                  engine.m_Renderer.m_GPU->m_Samplers.m_NearestClampSampler);
-	vku::textures::CreateImageSampler(engine.m_Renderer.m_GPU->m_VK,
-	                                  MAX_MIPS,
-	                                  VK_FILTER_NEAREST,
-	                                  VK_SAMPLER_ADDRESS_MODE_REPEAT,
-	                                  engine.m_Renderer.m_GPU->m_Samplers.m_NearestWrapSampler);
-
-	auto* windowHandle = static_cast<vku::VulkanAPIWindowHandle_SDL*>(engine.m_Renderer.m_GPU->m_VK.m_WindowHandle);
+bool axm::AxiomEngine::InitializeWindow()
+{
+	PROFILE_SCOPE()
+	auto* windowHandle = static_cast<vku::VulkanAPIWindowHandle_SDL*>(VK().m_WindowHandle);
 	if (!windowHandle || !windowHandle->m_SdlWindow)
 	{
 		AXM_LOG_ERROR("Failed to obtain SDL window handle from vku backend");
-		return AxiomEngine::BAD();
+		return false;
 	}
-	engine.m_Window.m_Window = windowHandle->m_SdlWindow;
-	int width = 0, height = 0;
-	SDL_MaximizeWindow(windowHandle->m_SdlWindow);
-	SDL_GetWindowSizeInPixels(engine.m_Window.m_Window, &width, &height);
-	engine.m_Window.m_Width  = CAST(width, u32);
-	engine.m_Window.m_Height = CAST(height, u32);
 
-	// TODO (LiamD) : Move this to somewhere more appropriate.
+	m_Window.m_Window = windowHandle->m_SdlWindow;
+	int width         = 0;
+	int height        = 0;
+	SDL_MaximizeWindow(windowHandle->m_SdlWindow);
+	SDL_GetWindowSizeInPixels(windowHandle->m_SdlWindow, &width, &height);
+	m_Window.m_Width  = CAST(width, u32);
+	m_Window.m_Height = CAST(height, u32);
+	return true;
+}
+
+bool axm::AxiomEngine::InitializeUI()
+{
+	PROFILE_SCOPE()
 	ImFontConfig cfg;
 	cfg.FontDataOwnedByAtlas = false;
 	ImGui::GetIO().FontDefault =
 	        ImGui::GetIO().Fonts->AddFontFromMemoryTTF(&archivo_regular_ttf[0], archivo_regular_ttf_size, 14.0f, &cfg);
+	return ImGui::GetIO().FontDefault != nullptr;
+}
 
-	engine.m_OK      = true;
-	engine.m_Running = engine.m_Renderer.m_GPU->m_VK.m_ShouldRun;
-
-	if (!engine.m_FileSystem->CreateFileSystem<vfspp::NativeFileSystem>("/", "resources"))
+bool axm::AxiomEngine::InitializeFileSystem()
+{
+	PROFILE_SCOPE()
+	if (!m_FileSystem->CreateFileSystem<vfspp::NativeFileSystem>("/", "resources"))
 	{
 		AXM_LOG_ERROR("Failed to initalize virtual file system");
+		return false;
+	}
+	return true;
+}
+
+void axm::AxiomEngine::RegisterDefaults()
+{
+	PROFILE_SCOPE()
+	AddDefaultAssetHandlers(*this);
+	AddDefaultECSSystems(*this);
+}
+
+axm::AxiomEngine axm::AxiomEngine::Init()
+{
+	PROFILE_SCOPE()
+	AxiomEngine engine = {};
+
+	if (!engine.InitializeRenderer())
+	{
 		return AxiomEngine::BAD();
 	}
-	AddDefaultAssetHandlers(engine);
-	AddDefaultECSSystems(engine);
+	if (!engine.InitializeWindow())
+	{
+		return AxiomEngine::BAD();
+	}
+	if (!engine.InitializeUI())
+	{
+		return AxiomEngine::BAD();
+	}
+	if (!engine.InitializeFileSystem())
+	{
+		return AxiomEngine::BAD();
+	}
+
+	engine.RegisterDefaults();
+	engine.m_OK      = true;
+	engine.m_Running = engine.VK().m_ShouldRun;
 	AXM_FLUSH_LOG();
 	return engine;
 }
@@ -86,8 +177,7 @@ axm::AxiomEngine axm::AxiomEngine::Init()
 axm::AxiomEngine axm::AxiomEngine::BAD()
 {
 	PROFILE_SCOPE()
-	Unique<vfspp::VirtualFileSystem> vfs = MakeUnique<vfspp::VirtualFileSystem>();
-	AxiomEngine                      engine;
+	AxiomEngine engine;
 	engine.m_OK      = false;
 	engine.m_Running = false;
 	return engine;
@@ -123,12 +213,12 @@ bool axm::AxiomEngine::PreFrame()
 	m_FrameTimer.Reset();
 	m_Input.ClearInputs();
 
-	auto* sdlBackend      = static_cast<vku::VkSDL*>(m_Renderer.m_GPU->m_VK.m_Backend.get());
+	auto* sdlBackend      = static_cast<vku::VkSDL*>(VK().m_Backend.get());
 	sdlBackend->m_OnEvent = [this](SDL_Event& event) { m_Input.HandleFrameInputEvent(event); };
 
 	// Polls events (feeding the input hook above), rebuilds the ImGui frame and
 	// waits for/acquires the next swapchain image.
-	m_Renderer.m_GPU->m_VK.m_Backend->PreFrame(m_Renderer.m_GPU->m_VK);
+	VK().m_Backend->PreFrame(VK());
 
 	sdlBackend->m_OnEvent = nullptr;
 
@@ -142,22 +232,21 @@ bool axm::AxiomEngine::PreFrame()
 		m_Window.m_Height = CAST(h, u32);
 	}
 
-	m_Running = m_Renderer.m_GPU->m_VK.m_ShouldRun;
+	m_Running = VK().m_ShouldRun;
 
-	nvgBeginFrame(m_Renderer.m_GPU->m_VK.m_NanoVG,
-	              static_cast<float>(m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.width),
-	              static_cast<float>(m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.height),
-	              1.0);
-	Im3d::NewFrame();
+	GPU().NanoVG().BeginFrame(static_cast<float>(VK().m_SwapChainImageExtent.width),
+	                          static_cast<float>(VK().m_SwapChainImageExtent.height),
+	                          1.0f);
+	GPU().Im3d().BeginFrame();
 
-	return m_Renderer.m_GPU->m_VK.m_FrameValid;
+	return VK().m_FrameValid;
 }
 
 void axm::AxiomEngine::PostFrame()
 {
 	PROFILE_SCOPE()
 
-	m_Renderer.m_GPU->m_VK.m_Backend->PostFrame(m_Renderer.m_GPU->m_VK);
+	VK().m_Backend->PostFrame(VK());
 
 	m_FrameTime = m_FrameTimer.ElapsedMillisecondsF();
 	m_DeltaTime =

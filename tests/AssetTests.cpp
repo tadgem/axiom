@@ -51,8 +51,8 @@ public:
 }  // namespace
 TestResult AssetManager_CanProvideFactory(AxiomEngine* e)
 {
-	const auto* factory = e->m_AssetManager.AddAssetFactory<AssetType::Binary, TestAssetFactory>();
-	e->m_AssetManager.LoadAsset("/test_resources/test.bin", AssetType::Binary);
+	const auto* factory = e->Assets().AddAssetFactory<AssetType::Binary, TestAssetFactory>();
+	e->Assets().LoadAsset("/test_resources/test.bin", AssetType::Binary);
 
 	AXM_TEST_ASSERT(factory, "BinaryAsset asset factory not invoked!");
 
@@ -61,15 +61,15 @@ TestResult AssetManager_CanProvideFactory(AxiomEngine* e)
 
 TestResult AssetManager_CanLoadAsset(AxiomEngine* e)
 {
-	e->m_AssetManager.AddAssetFactory<AssetType::Binary, TestAssetFactory>();
-	e->m_AssetManager.LoadAsset("/test_resources/test.bin", AssetType::Binary);
+	e->Assets().AddAssetFactory<AssetType::Binary, TestAssetFactory>();
+	e->Assets().LoadAsset("/test_resources/test.bin", AssetType::Binary);
 
-	while (e->m_AssetManager.AnyAssetsLoading())
+	while (e->Assets().AnyAssetsLoading())
 	{
-		e->m_AssetManager.Update();
+		e->Assets().Update();
 	}
 
-	const auto* binary = e->m_AssetManager.GetAsset<TestBinaryAsset>("/test_resources/test.bin");
+	const auto* binary = e->Assets().GetAsset<TestBinaryAsset>("/test_resources/test.bin");
 
 	AXM_TEST_ASSERT(binary, "Could not load binary asset");
 	AXM_TEST_ASSERT(binary->m_Data.size() == 16, "Binary Asset not expected size");
@@ -81,28 +81,28 @@ TestResult AssetManager_CanLoadAsset(AxiomEngine* e)
 
 TestResult AssetManager_CanUnloadAsset(AxiomEngine* e)
 {
-	e->m_AssetManager.AddAssetFactory<AssetType::Binary, TestAssetFactory>();
+	e->Assets().AddAssetFactory<AssetType::Binary, TestAssetFactory>();
 
-	e->m_AssetManager.LoadAsset("/test_resources/test.bin", AssetType::Binary);
+	e->Assets().LoadAsset("/test_resources/test.bin", AssetType::Binary);
 
-	while (e->m_AssetManager.AnyAssetsLoading())
+	while (e->Assets().AnyAssetsLoading())
 	{
-		e->m_AssetManager.Update();
+		e->Assets().Update();
 	}
 
-	const auto* binary = e->m_AssetManager.GetAsset<TestBinaryAsset>("/test_resources/test.bin");
+	const auto* binary = e->Assets().GetAsset<TestBinaryAsset>("/test_resources/test.bin");
 	AXM_TEST_ASSERT(binary, "Binary Asset not valid");
 
 	const auto handle = binary->m_Handle;
 
-	e->m_AssetManager.UnloadAsset(handle);
+	e->Assets().UnloadAsset(handle);
 
-	while (e->m_AssetManager.AnyAssetsUnloading())
+	while (e->Assets().AnyAssetsUnloading())
 	{
-		e->m_AssetManager.Update();
+		e->Assets().Update();
 	}
 
-	binary = e->m_AssetManager.GetAsset<TestBinaryAsset>(handle);
+	binary = e->Assets().GetAsset<TestBinaryAsset>(handle);
 
 	AXM_TEST_ASSERT(!binary, "Binary asset should not be valid, it has been unloaded")
 
@@ -111,18 +111,18 @@ TestResult AssetManager_CanUnloadAsset(AxiomEngine* e)
 
 TestResult AssetManager_CanProcessTransient(AxiomEngine* e)
 {
-	e->m_AssetManager.AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->m_Renderer.m_GPU);
+	e->Assets().AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->Renderer().m_GPU);
 
-	e->m_AssetManager.LoadAsset("/test_resources/checkerboard.jpg", AssetType::Texture);
+	e->Assets().LoadAsset("/test_resources/checkerboard.jpg", AssetType::Texture);
 
-	AXM_TEST_ASSERT(e->m_AssetManager.AnyAssetsLoading(), "Texture load should have been enqueued");
+	AXM_TEST_ASSERT(e->Assets().AnyAssetsLoading(), "Texture load should have been enqueued");
 
-	while (e->m_AssetManager.AnyAssetsLoading())
+	while (e->Assets().AnyAssetsLoading())
 	{
-		e->m_AssetManager.Update();
+		e->Assets().Update();
 	}
 
-	const auto* texture = e->m_AssetManager.GetAsset<TextureAsset>("/test_resources/checkerboard.jpg");
+	const auto* texture = e->Assets().GetAsset<TextureAsset>("/test_resources/checkerboard.jpg");
 
 	AXM_TEST_ASSERT(texture, "Texture should be loaded after asset manager signals no more loading ops.")
 	AXM_TEST_ASSERT(texture->m_Data.m_Valid, "a GPU Texture should have been allocated for this load");
@@ -132,35 +132,34 @@ TestResult AssetManager_CanProcessTransient(AxiomEngine* e)
 
 TestResult AssetManager_NoFactoryForAssetType(AxiomEngine* e)
 {
-	e->m_AssetManager.LoadAsset("/test_resources/test.bin", AssetType::Audio);
+	e->Assets().LoadAsset("/test_resources/test.bin", AssetType::Audio);
 
-	AXM_TEST_ASSERT(!e->m_AssetManager.AnyAssetsLoading(), "Load should not have been enqueued, no factory");
+	AXM_TEST_ASSERT(!e->Assets().AnyAssetsLoading(), "Load should not have been enqueued, no factory");
 
 	return TestResult::Pass();
 }
 
 TestResult AssetManager_NonExistantAssetNotEnqueued(AxiomEngine* e)
 {
-	e->m_AssetManager.AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->m_Renderer.m_GPU);
-	e->m_AssetManager.LoadAsset("/test_resources/wrong.jpg", AssetType::Texture);
+	e->Assets().AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->Renderer().m_GPU);
+	e->Assets().LoadAsset("/test_resources/wrong.jpg", AssetType::Texture);
 
-	AXM_TEST_ASSERT(!e->m_AssetManager.AnyAssetsLoading(),
-	                "Texture load should not have been enqueued, file does not exist");
+	AXM_TEST_ASSERT(!e->Assets().AnyAssetsLoading(), "Texture load should not have been enqueued, file does not exist");
 
 	return TestResult::Pass();
 }
 
 TestResult AssetManager_FailedFactoryDoesNotLoadAsset(AxiomEngine* e)
 {
-	e->m_AssetManager.AddAssetFactory<AssetType::Binary, FailAssetFactory>();
-	e->m_AssetManager.LoadAsset("/test_resources/test.bin", AssetType::Binary);
+	e->Assets().AddAssetFactory<AssetType::Binary, FailAssetFactory>();
+	e->Assets().LoadAsset("/test_resources/test.bin", AssetType::Binary);
 
-	while (e->m_AssetManager.AnyAssetsLoading())
+	while (e->Assets().AnyAssetsLoading())
 	{
-		e->m_AssetManager.Update();
+		e->Assets().Update();
 	}
 
-	const auto* asset = e->m_AssetManager.GetAsset<TestBinaryAsset>("/test_resources/test.bin");
+	const auto* asset = e->Assets().GetAsset<TestBinaryAsset>("/test_resources/test.bin");
 
 	AXM_TEST_ASSERT(!asset, "Failed asset load should not mark asset as loaded");
 
@@ -169,18 +168,18 @@ TestResult AssetManager_FailedFactoryDoesNotLoadAsset(AxiomEngine* e)
 
 TestResult AssetManager_ModelAssetLoads(AxiomEngine* e)
 {
-	e->m_AssetManager.AddAssetFactory<AssetType::Model, ModelAssetFactory>(e->m_Renderer.m_GPU->m_VK);
-	e->m_AssetManager.AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->m_Renderer.m_GPU);
+	e->Assets().AddAssetFactory<AssetType::Model, ModelAssetFactory>(e->VK());
+	e->Assets().AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->Renderer().m_GPU);
 
-	const auto handle = e->m_AssetManager.LoadAsset("/test_resources/sponza_low/Sponza.gltf", AssetType::Model);
+	const auto handle = e->Assets().LoadAsset("/test_resources/sponza_low/Sponza.gltf", AssetType::Model);
 
-	while (e->m_AssetManager.AnyAssetsLoading())
+	while (e->Assets().AnyAssetsLoading())
 	{
 		NAMED_SCOPE(AssetTickLoadingModel)
-		e->m_AssetManager.Update();
+		e->Assets().Update();
 	}
 
-	const auto* asset = e->m_AssetManager.GetAsset<ModelAsset>(handle);
+	const auto* asset = e->Assets().GetAsset<ModelAsset>(handle);
 
 	AXM_TEST_ASSERT(asset, "Model Asset should be loaded");
 
@@ -188,7 +187,7 @@ TestResult AssetManager_ModelAssetLoads(AxiomEngine* e)
 	{
 		for (auto map : material.m_TextureMaps)
 		{
-			AXM_TEST_ASSERT(e->m_AssetManager.GetAsset(map.m_Handle), "All associated textures should also be loaded");
+			AXM_TEST_ASSERT(e->Assets().GetAsset(map.m_Handle), "All associated textures should also be loaded");
 		}
 	}
 

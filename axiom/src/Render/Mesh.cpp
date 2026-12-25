@@ -4,6 +4,7 @@
 
 #include "Core/Debug.hpp"
 #include "Core/Profile.hpp"
+#include "volk.h"
 
 axm::GPUMesh axm::meshes::CreateMeshFromData(vku::VkState& vk,
                                              const void*   vertexData,

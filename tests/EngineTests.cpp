@@ -34,36 +34,36 @@ static_assert(!std::is_copy_constructible_v<GPU> && !std::is_move_constructible_
 TestResult Engine_Initialises(AxiomEngine* e)
 {
 	AXM_TEST_ASSERT(e->m_OK, "AxiomEngine::Init reported failure");
-	AXM_TEST_ASSERT(e->m_Renderer.m_GPU != nullptr, "vku state was not created");
-	AXM_TEST_ASSERT(e->m_Window.m_Window != nullptr, "SDL window was not created");
-	AXM_TEST_ASSERT(e->m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.width > 0, "Swapchain width invalid");
-	AXM_TEST_ASSERT(e->m_Renderer.m_GPU->m_VK.m_SwapChainImageExtent.height > 0, "Swapchain height invalid");
+	AXM_TEST_ASSERT(e->Renderer().m_GPU != nullptr, "vku state was not created");
+	AXM_TEST_ASSERT(e->GetWindow().m_Window != nullptr, "SDL window was not created");
+	AXM_TEST_ASSERT(e->VK().m_SwapChainImageExtent.width > 0, "Swapchain width invalid");
+	AXM_TEST_ASSERT(e->VK().m_SwapChainImageExtent.height > 0, "Swapchain height invalid");
 	return TestResult::Pass();
 }
 
 TestResult Engine_CanResizeWindow(AxiomEngine* e)
 {
-	SDL_SetWindowSize(e->m_Window.m_Window, 800, 600);
+	SDL_SetWindowSize(e->GetWindow().m_Window, 800, 600);
 
 	SDL_Event event;
 	event.type = SDL_EVENT_WINDOW_RESIZED;
 	e->OnWindowResized(event);
 
 	int w = 0, h = 0;
-	SDL_GetWindowSizeInPixels(e->m_Window.m_Window, &w, &h);
+	SDL_GetWindowSizeInPixels(e->GetWindow().m_Window, &w, &h);
 
-	AXM_TEST_ASSERT(e->m_Window.m_Width == static_cast<u32>(w), "Window width mismatch");
-	AXM_TEST_ASSERT(e->m_Window.m_Height == static_cast<u32>(h), "Window height mismatch");
+	AXM_TEST_ASSERT(e->GetWindow().m_Width == static_cast<u32>(w), "Window width mismatch");
+	AXM_TEST_ASSERT(e->GetWindow().m_Height == static_cast<u32>(h), "Window height mismatch");
 
 	return TestResult::Pass();
 }
 
 TestResult Engine_NanoVgContextWorks(AxiomEngine* e)
 {
-	NVGcontext* nvg = e->m_Renderer.m_GPU->m_VK.m_NanoVG;
+	NVGcontext* nvg = e->GPU().NanoVG().Context();
 	AXM_TEST_ASSERT(nvg != nullptr, "NanoVG context was not created by vku");
 
-	nvgBeginFrame(nvg, 512, 512, 1.0f);
+	e->GPU().NanoVG().BeginFrame(512, 512, 1.0f);
 	nvgBeginPath(nvg);
 	nvgRect(nvg, 10, 10, 100, 100);
 	nvgFillColor(nvg, nvgRGBA(255, 0, 0, 255));
@@ -113,14 +113,14 @@ TestResult Camera_ViewMatrix(AxiomEngine* e)
 
 TestResult Shaders_CompileFromSource(AxiomEngine* e)
 {
-	Shader shader(e->m_Renderer.m_GPU->m_VK, "resources/shaders/cube.vert", "resources/shaders/cube.frag");
+	Shader shader(e->VK(), "resources/shaders/cube.vert", "resources/shaders/cube.frag");
 	AXM_TEST_ASSERT(shader.Valid(), "Expected cube shader to compile from GLSL source");
 	return TestResult::Pass();
 }
 
 TestResult Shader_MoveLeavesSourceInvalid(AxiomEngine* e)
 {
-	Shader shader(e->m_Renderer.m_GPU->m_VK, "resources/shaders/cube.vert", "resources/shaders/cube.frag");
+	Shader shader(e->VK(), "resources/shaders/cube.vert", "resources/shaders/cube.frag");
 	AXM_TEST_ASSERT(shader.Valid(), "Expected cube shader to compile from GLSL source");
 
 	Shader movedShaders(std::move(shader));
@@ -133,8 +133,8 @@ TestResult Engine_QuitIsIdempotent(AxiomEngine* e)
 {
 	e->Quit();
 	e->Quit();
-	AXM_TEST_ASSERT(e->m_Renderer.m_GPU == nullptr, "Engine Quit should release the GPU exactly once");
-	AXM_TEST_ASSERT(!e->m_Running, "Engine Quit should stop the main loop");
+	AXM_TEST_ASSERT(e->Renderer().m_GPU == nullptr, "Engine Quit should release the GPU exactly once");
+	AXM_TEST_ASSERT(!e->Running(), "Engine Quit should stop the main loop");
 	return TestResult::Pass();
 }
 

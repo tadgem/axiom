@@ -28,6 +28,8 @@
 
 // VKU
 #include "ImGui/vku_extensions.h"
+#include "vku/Commands.h"
+#include "vku/Defaults.h"
 
 // Third party includes
 // TODO: (Do we want these in the public header?)

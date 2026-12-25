@@ -1,7 +1,10 @@
 #include "Render/Renderer.hpp"
 
 #include "Core/Profile.hpp"
+#include "Core/VkuAllocator.hpp"
 #include "VkSDL.h"
+#include "vku/Init.h"
+#include "vku/Pipeline.h"
 
 vku::VkPipelineData& axm::Renderer::CreateRasterPipeline(Shader&                 shader,
                                                          vku::VertexDescription  vert,
@@ -10,7 +13,7 @@ vku::VkPipelineData& axm::Renderer::CreateRasterPipeline(Shader&                
 {
 	PROFILE_SCOPE()
 	// TODO: Add default extent for dynamic pipelines.
-	p_Pipelines.push_back(vku::pipelines::CreateDynamicRasterPipeline(m_GPU->m_VK,
+	p_Pipelines.push_back(vku::pipelines::CreateDynamicRasterPipeline(GetGPU().VK(),
 	                                                                  shader.m_Program,
 	                                                                  vert,
 	                                                                  rasterState,
@@ -23,15 +26,23 @@ vku::VkPipelineData& axm::Renderer::CreateRasterPipeline(Shader&                
 vku::Material& axm::Renderer::CreateMaterial(Shader& shader)
 {
 	PROFILE_SCOPE()
-	p_Materials.push_back(vku::Material::Create(m_GPU->m_VK, shader.m_Program));
+	p_Materials.push_back(vku::Material::Create(GetGPU().VK(), shader.m_Program));
 	return p_Materials.back();
 }
 
-axm::Renderer::Renderer()
+axm::Renderer::Renderer() = default;
+
+bool axm::Renderer::Initialize()
 {
 	PROFILE_SCOPE()
-	vku::Unique<vku::VkState> vk = vku::init::CreateOwned<vku::VkSDL>("AXIOM", 1920, 1080, false, true);
-	m_GPU                        = MakeUnique<GPU>(std::move(vk));
+	if (m_GPU)
+	{
+		return true;
+	}
+	vku::Unique<vku::VkState> vk =
+	        vku::init::CreateOwned<vku::VkSDL, MimallocAllocator>("AXIOM", 1920, 1080, false, true);
+	m_GPU = MakeUnique<GPU>(std::move(vk));
+	return m_GPU != nullptr;
 }
 
 axm::Renderer::~Renderer()
@@ -45,4 +56,24 @@ void axm::Renderer::Shutdown()
 	p_Pipelines.clear();
 	p_Materials.clear();
 	m_GPU.reset();
+}
+
+axm::GPU& axm::Renderer::GetGPU()
+{
+	return *m_GPU;
+}
+
+const axm::GPU& axm::Renderer::GetGPU() const
+{
+	return *m_GPU;
+}
+
+vku::VkState& axm::Renderer::VK()
+{
+	return m_GPU->VK();
+}
+
+const vku::VkState& axm::Renderer::VK() const
+{
+	return m_GPU->VK();
 }

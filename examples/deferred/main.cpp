@@ -1,4 +1,5 @@
 #include "Axiom.hpp"
+#include "volk.h"
 AXM_OVERRIDE_GLOBAL_NEW()
 
 using namespace axm;
@@ -25,7 +26,7 @@ int main()
 	AxiomEngine init      = AxiomEngine::Init();
 	AXM_ASSERT(init.m_OK, "Failed to start AXIOM");
 
-	vku::VkState& vk                = init.m_Renderer.m_GPU->m_VK;
+	vku::VkState& vk                = init.GPU().VK();
 
 	g_Transform.m_Scale             = aml::Vec3(0.2f, 0.2f, 0.2f);
 	g_MVP                           = GetMVP(g_Transform, g_Cam);
@@ -83,34 +84,34 @@ int main()
 
 	auto drawables = DynArray<Drawable>{};
 
-	init.m_AssetManager.LoadAsset("/models/sponza/Sponza.gltf",
-	                              AssetType::Model,
-	                              [&](Asset* asset)
-	                              {
-		                              const auto* model = dynamic_cast<ModelAsset*>(asset);
-		                              for (const auto& entry : model->m_Data.m_Meshes)
-		                              {
-			                              Drawable drawable;
-			                              drawable.m_Mesh = &entry.m_Mesh;
-			                              if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
-			                              {
-				                              drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-											                                    .m_TextureMaps[TextureMapType::Albedo]
-											                                    .m_Handle;
-			                              }
-			                              drawable.m_Material = vku::Material::Create(vk, gbufferShader.m_Program);
-			                              drawable.m_Material.CreateBuffer(vk, 0, 0);
-			                              drawables.push_back(std::move(drawable));
-		                              }
-	                              });
+	init.Assets().LoadAsset("/models/sponza/Sponza.gltf",
+	                        AssetType::Model,
+	                        [&](Asset* asset)
+	                        {
+		                        const auto* model = dynamic_cast<ModelAsset*>(asset);
+		                        for (const auto& entry : model->m_Data.m_Meshes)
+		                        {
+			                        Drawable drawable;
+			                        drawable.m_Mesh = &entry.m_Mesh;
+			                        if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
+			                        {
+				                        drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
+										                                  .m_TextureMaps[TextureMapType::Albedo]
+										                                  .m_Handle;
+			                        }
+			                        drawable.m_Material = vku::Material::Create(vk, gbufferShader.m_Program);
+			                        drawable.m_Material.CreateBuffer(vk, 0, 0);
+			                        drawables.push_back(std::move(drawable));
+		                        }
+	                        });
 
-	FlyCamController controller(init.m_Input, init.m_Window);
+	FlyCamController controller(init.GetInput(), init.GetWindow());
 
-	while (init.m_Running)
+	while (init.Running())
 	{
 		if (init.PreFrame())
 		{
-			auto viewport              = viewports::GetFullscreenViewport(init.m_Window.m_Window);
+			auto viewport              = viewports::GetFullscreenViewport(init.GetWindow().m_Window);
 			g_Cam.m_ViewportDimensions = viewport.m_Size;
 			controller.Update(g_Cam, CAST(init.m_DeltaTime, f32));
 			g_MVP = GetMVP(g_Transform, g_Cam);
@@ -119,7 +120,7 @@ int main()
 			{
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
-					if (const auto asset = init.m_AssetManager.GetAsset(drawable.m_TextureAsset))
+					if (const auto asset = init.Assets().GetAsset(drawable.m_TextureAsset))
 					{
 						drawable.m_Texture = &dynamic_cast<TextureAsset*>(asset)->m_Data;
 					}
@@ -158,9 +159,9 @@ int main()
 				        // Present pass with the NanoVG background.
 				        vku::render_passes::BeginSwapchainRenderPass(vk, cmd);
 
-				        auto      nvg     = vk.m_NanoVG;
-				        const f32 width   = CAST(init.m_Window.m_Width, f32);
-				        const f32 height  = CAST(init.m_Window.m_Height, f32);
+				        auto      nvg     = init.GPU().NanoVG().Context();
+				        const f32 width   = CAST(init.GetWindow().m_Width, f32);
+				        const f32 height  = CAST(init.GetWindow().m_Height, f32);
 				        NVGpaint  bgPaint = nvgRadialGradient(nvg,
 						                                      width * 0.5f,
 						                                      height * 0.5f,
@@ -172,7 +173,7 @@ int main()
 				        nvgRect(nvg, 0, 0, width / 2.0f, height / 2.0f);
 				        nvgFillPaint(nvg, bgPaint);
 				        nvgFill(nvg);
-				        nvgEndFrame(nvg);
+				        init.GPU().NanoVG().EndFrame();
 
 				        vkCmdEndRenderPass(cmd);
 			        });

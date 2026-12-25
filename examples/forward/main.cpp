@@ -1,5 +1,6 @@
 
 #include "Axiom.hpp"
+#include "volk.h"
 
 AXM_OVERRIDE_GLOBAL_NEW()
 
@@ -26,7 +27,7 @@ int main()
 	AxiomEngine init      = AxiomEngine::Init();
 	AXM_ASSERT(init.m_OK, "Failed to start AXIOM");
 
-	vku::VkState& vk                 = init.m_Renderer.m_GPU->m_VK;
+	vku::VkState& vk                 = init.GPU().VK();
 
 	g_Transform.m_Scale              = aml::Vec3(0.2f, 0.2f, 0.2f);
 	g_MVP                            = GetMVP(g_Transform, g_Cam);
@@ -63,16 +64,16 @@ int main()
 		}
 	};
 
-	init.m_AssetManager.LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model, on_loaded);
-	init.m_AssetManager.LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
+	init.Assets().LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model, on_loaded);
+	init.Assets().LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
 
-	FlyCamController controller(init.m_Input, init.m_Window);
+	FlyCamController controller(init.GetInput(), init.GetWindow());
 
-	while (init.m_Running)
+	while (init.Running())
 	{
 		if (init.PreFrame())
 		{
-			auto viewport              = viewports::GetFullscreenViewport(init.m_Window.m_Window);
+			auto viewport              = viewports::GetFullscreenViewport(init.GetWindow().m_Window);
 			g_Cam.m_ViewportDimensions = viewport.m_Size;
 			controller.Update(g_Cam, CAST(init.m_DeltaTime, f32));
 			g_MVP = GetMVP(g_Transform, g_Cam);
@@ -81,7 +82,7 @@ int main()
 			{
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
-					if (const auto asset = init.m_AssetManager.GetAsset(drawable.m_TextureAsset))
+					if (const auto asset = init.Assets().GetAsset(drawable.m_TextureAsset))
 					{
 						drawable.m_Texture = &dynamic_cast<TextureAsset*>(asset)->m_Data;
 					}
@@ -115,8 +116,7 @@ int main()
 					        meshes::DrawMesh(viewport, *drawable.m_Mesh, cmd);
 				        }
 
-				        auto nvg = init.m_Renderer.m_GPU->m_VK.m_NanoVG;
-				        nvgEndFrame(nvg);
+				        init.GPU().NanoVG().EndFrame();
 
 				        vkCmdEndRenderPass(cmd);
 			        });

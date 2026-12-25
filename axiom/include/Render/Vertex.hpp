@@ -4,7 +4,8 @@
 #include "Core/Maths.hpp"
 #include "Core/Prim.hpp"
 #include "Render/Mesh.hpp"
-#include "vku/vku.h"
+#include "vku/Device.h"
+#include "vku/PipelineState.h"
 
 namespace axm::vertex
 {

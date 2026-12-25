@@ -36,7 +36,7 @@ SpaceInvaders::GameObject SpaceInvaders::Game::CreateModelObject(ModelAsset* mod
 		return GameObject(Drawable::Default, aml::Sphere{}, 100, 1.0f);
 	}
 
-	m_Drawables.emplace_back(CreateDrawable(m_Engine.m_Renderer.m_GPU->m_VK, m_Shader.m_Program, model));
+	m_Drawables.emplace_back(CreateDrawable(m_Engine.GPU().VK(), m_Shader.m_Program, model));
 
 	return GameObject(m_Drawables.back(), aml::Sphere{}, 100, 1.0f);
 }
@@ -48,7 +48,7 @@ SpaceInvaders::Game SpaceInvaders::CreateGame()
 	AxiomEngine init      = AxiomEngine::Init();
 	AXM_ASSERT(init.m_OK, "Failed to start AXIOM");
 
-	vku::VkState&           vk       = init.m_Renderer.m_GPU->m_VK;
+	vku::VkState&           vk       = init.GPU().VK();
 	vku::VertexDescription  vertDesc = vertex::PosNormalUV::GetVertexDescription(vk);
 
 	Shader                  main_shader(vk, "resources/shaders/cube.vert", "resources/shaders/cube.frag");

@@ -1,6 +1,7 @@
 #pragma once
 #include "Core/STL.hpp"
-#include "vku/vku.h"
+#include "vku/Device.h"
+#include "vku/Renderers.h"
 namespace axm
 {
 // Engine-owned shared image samplers. The vku::VkState itself is the
@@ -12,23 +13,7 @@ struct Samplers
 	VkSampler m_NearestClampSampler = VK_NULL_HANDLE;
 	VkSampler m_NearestWrapSampler  = VK_NULL_HANDLE;
 
-	void      Free(vku::VkState& vk)
-	{
-		auto destroy = [&](VkSampler& sampler)
-		{
-			if (sampler != VK_NULL_HANDLE)
-			{
-				VKU_ASSERT(vk.m_LogicalDevice != VK_NULL_HANDLE,
-				           "Cannot destroy sampler without a valid Vulkan device");
-				vkDestroySampler(vk.m_LogicalDevice, sampler, nullptr);
-				sampler = VK_NULL_HANDLE;
-			}
-		};
-		destroy(m_LinearClampSampler);
-		destroy(m_LinearWrapSampler);
-		destroy(m_NearestClampSampler);
-		destroy(m_NearestWrapSampler);
-	}
+	void      Free(vku::VkState& vk);
 };
 
 class GPU
@@ -37,8 +22,9 @@ public:
 	vku::Unique<vku::VkState> m_VKStorage;
 	vku::VkState&             m_VK;
 	Samplers                  m_Samplers;
-	vku::VkuIm3dState         m_VkIm3d;
-	vku::VkuIm3dViewState     m_SwapchainIm3dViewState;
+	vku::Im3dRenderer         m_Im3d;
+	vku::NanoVGRenderer       m_NanoVG;
+	vku::ImGuiRenderer        m_ImGui;
 
 	explicit GPU(vku::Unique<vku::VkState>&& vk);
 	GPU(const GPU&)            = delete;
@@ -46,5 +32,12 @@ public:
 	GPU(GPU&&)                 = delete;
 	GPU& operator=(GPU&&)      = delete;
 	~GPU();
+
+	NO_DISCARD vku::VkState& VK();
+	NO_DISCARD const vku::VkState& VK() const;
+	NO_DISCARD vku::Im3dRenderer& Im3d();
+	NO_DISCARD vku::NanoVGRenderer& NanoVG();
+	NO_DISCARD vku::ImGuiRenderer& ImGui();
+	NO_DISCARD Samplers&           GetSamplers();
 };
 }  // namespace axm

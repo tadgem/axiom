@@ -2,6 +2,7 @@
 
 #include "Core/Debug.hpp"
 #include "Core/Profile.hpp"
+#include "vku/Pipeline.h"
 
 vku::VkPipelineData axm::pipeline::CreateRasterPipeline(vku::VkState&            vk,
                                                         Shader&                  shader,

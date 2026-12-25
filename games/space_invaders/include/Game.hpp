@@ -56,9 +56,13 @@ struct Game
 	Shader              m_Shader;
 	vku::VkPipelineData m_Pipeline;
 	DynArray<Drawable>  m_Drawables;
+	Unique<GameObject>  m_PlayerObject;
+	Unique<Player>      m_Player;
 
 	DebugState          m_DebugState = EnableImGuiOverlay;
 
+	bool                InitializeScene();
+	void                Run();
 	GameObject          CreateModelObject(ModelAsset* model);
 };
 

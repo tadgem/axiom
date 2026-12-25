@@ -38,9 +38,9 @@ axm::Texture axm::textures::CreateTexture2D(GPU&        gpu,
 	VkImage        image   = VK_NULL_HANDLE;
 	VkDeviceMemory memory  = VK_NULL_HANDLE;
 	VkImageView    view    = VK_NULL_HANDLE;
-	VkSampler      sampler = gpu.m_Samplers.m_LinearWrapSampler;
+	VkSampler      sampler = gpu.GetSamplers().m_LinearWrapSampler;
 
-	auto&          vk      = gpu.m_VK;
+	auto&          vk      = gpu.VK();
 
 	vku::textures::CreateImage(
 	        vk,

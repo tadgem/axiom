@@ -1,7 +1,8 @@
 #pragma once
 #include "Render/Shader.hpp"
 #include "Render/Vertex.hpp"
-#include "vku/vku.h"
+#include "vku/Device.h"
+#include "vku/PipelineState.h"
 
 namespace axm::pipeline
 {

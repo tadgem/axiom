@@ -1,6 +1,6 @@
 #pragma once
 #include "Core/STL.hpp"
-#include "vku/vku.h"
+#include "vku/Shader.h"
 
 namespace axm
 {

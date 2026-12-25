@@ -7,9 +7,13 @@
 #include "assimp/IOStream.hpp"
 #include "assimp/IOSystem.hpp"
 #include "assimp/Importer.hpp"
-#include "vku/vku.h"
 
 struct aiScene;
+
+namespace vku
+{
+struct VkState;
+}
 
 namespace axm
 {

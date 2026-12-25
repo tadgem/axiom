@@ -1,7 +1,7 @@
 #pragma once
 #include "Core/STL.hpp"
 #include "Render/Viewport.hpp"
-#include "vku/vku.h"
+#include "vku/Buffer.h"
 
 namespace axm
 {

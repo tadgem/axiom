@@ -60,20 +60,24 @@ void axm::Renderer::Shutdown()
 
 axm::GPU& axm::Renderer::GetGPU()
 {
+	PROFILE_SCOPE()
 	return *m_GPU;
 }
 
 const axm::GPU& axm::Renderer::GetGPU() const
 {
+	PROFILE_SCOPE()
 	return *m_GPU;
 }
 
 vku::VkState& axm::Renderer::VK()
 {
+	PROFILE_SCOPE()
 	return m_GPU->VK();
 }
 
 const vku::VkState& axm::Renderer::VK() const
 {
+	PROFILE_SCOPE()
 	return m_GPU->VK();
 }

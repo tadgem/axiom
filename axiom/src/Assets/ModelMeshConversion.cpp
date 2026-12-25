@@ -167,6 +167,8 @@ void ProcessStaticMesh(vku::VkState& vk, aiMesh* mesh, axm::ModelAsset* model)
 
 void ResetMeshConversionBuffers()
 {
+
+	PROFILE_SCOPE()
 	g_VertexDataCommitBuffer.clear();
 	g_VertexDataCommitBuffer.shrink_to_fit();
 	g_IndexDataCommitBuffer.clear();

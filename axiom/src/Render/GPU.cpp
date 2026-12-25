@@ -2,9 +2,11 @@
 
 #include "vku/Init.h"
 #include "volk.h"
+#include "Core/Profile.hpp"
 
 void axm::Samplers::Free(vku::VkState& vk)
 {
+	PROFILE_SCOPE()
 	auto destroy = [&](VkSampler& sampler)
 	{
 		if (sampler != VK_NULL_HANDLE)
@@ -28,6 +30,7 @@ axm::GPU::GPU(vku::Unique<vku::VkState>&& vk)
 
 axm::GPU::~GPU()
 {
+
 	// Release GPU-owned wrapper resources before tearing down the device.
 	m_Im3d.Reset();
 	m_Samplers.Free(m_VK);

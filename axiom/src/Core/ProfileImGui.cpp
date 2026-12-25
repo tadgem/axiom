@@ -124,7 +124,7 @@ void                 ImGuiFrameTimeStats(f32 frameTime)
 	samples[iCurrentSample] = frameTime;
 	ImVec2 plot_sz(0.0f, ImGui::GetFrameHeight() * 4.0f);
 
-	ImGui::PlotHistogram("Frame Time (ms)", &samples[0], iNumSamples, iSampleOffset, 0, 0, 1.0f, plot_sz);
+	ImGui::PlotHistogram("Frame Time (ms)", &samples[0], iNumSamples, iSampleOffset, 0, 0, 16.666f, plot_sz);
 }
 
 void ImGuiMemoryStats()
@@ -168,7 +168,7 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 		sortDirty = true;
 	}
 
-	ImGui::Begin("Axiom Profiler Vis");
+	ImGui::Begin("Axiom Profiler");
 
 	f32 deltaTime       = CAST(e.m_DeltaTime, f32);
 	f32 frameTime       = CAST(e.m_FrameTime, f32);
@@ -177,9 +177,6 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 	ImGui::Text("Delta Time : %.2f s, Frame Time : %.2f ms, FPS : %.2f", deltaTime, frameTime, framesPerSecond);
 
 	ImGuiFrameTimeStats(frameTime);
-	ImGui::End();
-
-	ImGui::Begin("Axiom Profiler Stats");
 
 	ImGuiMemoryStats();
 

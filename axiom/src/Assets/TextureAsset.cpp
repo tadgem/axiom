@@ -85,5 +85,6 @@ void axm::TextureAssetFactory::ProcessAssetTransient(AssetTransient* data) const
 
 void axm::TextureAssetFactory::OnTransientComplete(AssetTransient* data) const
 {
+	PROFILE_SCOPE()
 	(void) data;
 }

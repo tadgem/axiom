@@ -34,10 +34,10 @@ namespace profiler
 	void ProfilerImGuiWindow(const AxiomEngine& e);
 }  // namespace profiler
 }  // namespace axm
-#ifdef __FUNCTION__
+#ifdef _MSC_VER
 #define PROFILE_SCOPE() axm::profiler::ScopedTimer __FUNCTION__timer = axm::profiler::ScopedTimer(__FUNCTION__);
 #else
-#define PROFILE_SCOPE() axm::profiler::ScopedTimer __func__timer = axm::profiler::ScopedTimer(__func__);
+#define PROFILE_SCOPE() axm::profiler::ScopedTimer __PRETTY_FUNCTION__timer = axm::profiler::ScopedTimer(__PRETTY_FUNCTION__);
 #endif
 
 #define NAMED_SCOPE(name) axm::profiler::ScopedTimer name##timer = axm::profiler::ScopedTimer(#name);

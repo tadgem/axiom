@@ -1,7 +1,10 @@
 #include "ECS/Dispatcher.hpp"
 
+#include "Core/Profile.hpp"
+
 void axm::ECSDispatcher::InitSystems() const
 {
+	PROFILE_SCOPE()
 	for (auto& system : p_Systems)
 	{
 		system->InitSystem();
@@ -10,6 +13,7 @@ void axm::ECSDispatcher::InitSystems() const
 
 void axm::ECSDispatcher::InitScene(Scene& scene) const
 {
+	PROFILE_SCOPE()
 	for (auto& system : p_Systems)
 	{
 		system->InitScene(scene);
@@ -18,6 +22,7 @@ void axm::ECSDispatcher::InitScene(Scene& scene) const
 
 void axm::ECSDispatcher::Update(Scene& scene) const
 {
+	PROFILE_SCOPE()
 	for (auto& system : p_Systems)
 	{
 		system->Update(scene);
@@ -26,6 +31,7 @@ void axm::ECSDispatcher::Update(Scene& scene) const
 
 void axm::ECSDispatcher::Render(Scene& scene) const
 {
+	PROFILE_SCOPE()
 	for (auto& system : p_Systems)
 	{
 		system->Render(scene);
@@ -34,6 +40,7 @@ void axm::ECSDispatcher::Render(Scene& scene) const
 
 void axm::ECSDispatcher::CleanupScene(Scene& scene) const
 {
+	PROFILE_SCOPE()
 	for (auto& system : p_Systems)
 	{
 		system->CleanupScene(scene);
@@ -42,6 +49,7 @@ void axm::ECSDispatcher::CleanupScene(Scene& scene) const
 
 void axm::ECSDispatcher::Cleanup() const
 {
+	PROFILE_SCOPE()
 	for (auto& system : p_Systems)
 	{
 		system->Cleanup();
@@ -50,6 +58,7 @@ void axm::ECSDispatcher::Cleanup() const
 
 axm::json axm::ECSDispatcher::Serialize(const Scene& scene)
 {
+	PROFILE_SCOPE()
 	json j = {};
 	for (auto& system : p_Systems)
 	{
@@ -61,6 +70,7 @@ axm::json axm::ECSDispatcher::Serialize(const Scene& scene)
 
 bool axm::ECSDispatcher::Deserialize(const json& json)
 {
+	PROFILE_SCOPE()
 	bool result = true;
 	for (auto& system : p_Systems)
 	{

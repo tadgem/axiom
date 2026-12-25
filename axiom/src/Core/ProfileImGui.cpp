@@ -122,124 +122,9 @@ void                 ImGuiFrameTimeStats(f32 frameTime)
 	}
 
 	samples[iCurrentSample] = frameTime;
+	ImVec2 plot_sz(0.0f, ImGui::GetFrameHeight() * 4.0f);
 
-	ImGui::PlotHistogram("Frame Time (ms)", &samples[0], iNumSamples, iSampleOffset, 0, 0, fMaxFrameTimeValue);
-}
-
-void ImGuiDeltaTimeStats(f32 fps)
-{
-	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
-	static int iCurrentSample        = 0;
-	static int iNumSamples           = 0;
-	static int iSampleOffset         = 0;
-	static f32 fMaxDeltaTimeValue    = 0;
-	static int iMaxFrameSampleRecalc = 0;
-
-	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
-	{
-		iCurrentSample++;
-	}
-	else
-	{
-		iCurrentSample = 0;
-	}
-
-	if (iNumSamples < NUM_FRAME_TIME_PROFILER_SAMPLES)
-	{
-		iNumSamples++;
-	}
-
-	if (iNumSamples == NUM_FRAME_TIME_PROFILER_SAMPLES)
-	{
-		iSampleOffset++;
-	}
-
-	if (fps > fMaxDeltaTimeValue)
-	{
-		fMaxDeltaTimeValue    = fps;
-		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
-	}
-
-	if (iMaxFrameSampleRecalc == 0)
-	{
-		fMaxDeltaTimeValue = 0;
-
-		for (int i = 0; i < iNumSamples; ++i)
-		{
-			if (samples[i] > fMaxDeltaTimeValue)
-			{
-				fMaxDeltaTimeValue    = samples[i];
-				iMaxFrameSampleRecalc = i + iSampleOffset;
-			}
-		}
-	}
-
-	if (iMaxFrameSampleRecalc > 0)
-	{
-		iMaxFrameSampleRecalc--;
-	}
-
-	samples[iCurrentSample] = fps;
-
-	ImGui::PlotLines("Delta Time (ms)", &samples[0], iNumSamples, iSampleOffset, "Frametime (ms)");
-}
-
-void ImGuiFramesPerSecondTimeStats(f32 fps)
-{
-	static f32 samples[NUM_FRAME_TIME_PROFILER_SAMPLES];
-	static int iCurrentSample        = 0;
-	static int iNumSamples           = 0;
-	static int iSampleOffset         = 0;
-	static f32 fMaxFpsValue          = 0;
-	static int iMaxFrameSampleRecalc = 0;
-
-	if (iCurrentSample < NUM_FRAME_TIME_PROFILER_SAMPLES)
-	{
-		iCurrentSample++;
-	}
-	else
-	{
-		iCurrentSample = 0;
-	}
-
-	if (iNumSamples < NUM_FRAME_TIME_PROFILER_SAMPLES)
-	{
-		iNumSamples++;
-	}
-
-	if (iNumSamples == NUM_FRAME_TIME_PROFILER_SAMPLES)
-	{
-		iSampleOffset++;
-	}
-
-	if (fps > fMaxFpsValue)
-	{
-		fMaxFpsValue          = fps;
-		iMaxFrameSampleRecalc = iCurrentSample + iSampleOffset;
-	}
-
-	if (iMaxFrameSampleRecalc == 0)
-	{
-		fMaxFpsValue = 0;
-
-		for (int i = 0; i < iNumSamples; ++i)
-		{
-			if (samples[i] > fMaxFpsValue)
-			{
-				fMaxFpsValue          = samples[i];
-				iMaxFrameSampleRecalc = i + iSampleOffset;
-			}
-		}
-	}
-
-	if (iMaxFrameSampleRecalc > 0)
-	{
-		iMaxFrameSampleRecalc--;
-	}
-
-	samples[iCurrentSample] = fps;
-
-	ImGui::PlotLines("FPS", &samples[0], iNumSamples, iSampleOffset);
+	ImGui::PlotHistogram("Frame Time (ms)", &samples[0], iNumSamples, iSampleOffset, 0, 0, 1.0f, plot_sz);
 }
 
 void ImGuiMemoryStats()
@@ -283,7 +168,7 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 		sortDirty = true;
 	}
 
-	ImGui::Begin("Axiom Profiler Stats");
+	ImGui::Begin("Axiom Profiler Vis");
 
 	f32 deltaTime       = CAST(e.m_DeltaTime, f32);
 	f32 frameTime       = CAST(e.m_FrameTime, f32);
@@ -291,8 +176,10 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 
 	ImGui::Text("Delta Time : %.2f s, Frame Time : %.2f ms, FPS : %.2f", deltaTime, frameTime, framesPerSecond);
 
-	ImGuiDeltaTimeStats(deltaTime);
 	ImGuiFrameTimeStats(frameTime);
+	ImGui::End();
+
+	ImGui::Begin("Axiom Profiler Stats");
 
 	ImGuiMemoryStats();
 

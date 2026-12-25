@@ -49,11 +49,10 @@ set(MIMALLOC_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party/mimal
 add_subdirectory(external/third_party/mimalloc)
 
 # vku (Vulkan helper library) - provides SDL3, assimp, glm, volk, imgui, nanovg,
-# im3d and runtime GLSL compilation via shaderc. Slang is disabled and vku's
-# own examples are not built as part of axiom.
+# im3d and runtime GLSL compilation via shaderc.
 set(VKU_ENABLE_SLANG OFF CACHE BOOL "" FORCE)
 set(VKU_RT_SHADER_COMPILATION ON CACHE BOOL "" FORCE)
-set(VKU_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(VKU_BUILD_EXAMPLES ON CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_MINIZIP ON CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory(external/submodules/vku)

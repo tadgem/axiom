@@ -40,3 +40,4 @@
 /cmake-build-*/
 /cmake/bin/
 /meta/local/
+/meta/.obsidian/plugins

@@ -2,6 +2,7 @@
 #include "Assets/Assets.hpp"
 #include "ECS.hpp"
 #include "Render/Mesh.hpp"
+#include "vku/Material.h"
 
 namespace axm
 {
@@ -11,11 +12,17 @@ struct MeshComponent
 	GPUMesh     m_Mesh;
 	AssetHandle m_Handle;
 };
-class MeshSystem : public ISystem
+
+struct MaterialComponent
+{
+	vku::Material m_Material;
+};
+
+class RendererSystem : public ISystem
 {
 public:
-	MeshSystem() : ISystem(HashString("MeshSystem")) {}
-	~MeshSystem() override = default;
+	RendererSystem() : ISystem(HashString("RendererSystem")) {}
+	~RendererSystem() override = default;
 
 	void InitSystem() override;
 	void InitScene(Scene& scene) override;

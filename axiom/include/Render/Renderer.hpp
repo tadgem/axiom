@@ -1,6 +1,8 @@
 #pragma once
 #include "Render/GPU.hpp"
 #include "Render/Shader.hpp"
+#include "ECS/ECS.hpp"
+
 
 namespace axm
 {
@@ -21,7 +23,9 @@ public:
 	Renderer& operator=(Renderer&&) noexcept = default;
 	~Renderer();
 
+
 	void                  Shutdown();
+	void				  Render(const Scene& scene);
 
 	NO_DISCARD GPU&       GetGPU();
 	NO_DISCARD const GPU& GetGPU() const;

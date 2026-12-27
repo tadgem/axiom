@@ -3,6 +3,8 @@
 #include "Core/Profile.hpp"
 #include "Core/VkuAllocator.hpp"
 #include "VkSDL.h"
+#include "ECS/RendererECS.hpp"
+#include "Render/Transform.hpp"
 #include "vku/Init.h"
 #include "vku/Pipeline.h"
 
@@ -56,6 +58,12 @@ void axm::Renderer::Shutdown()
 	p_Pipelines.clear();
 	p_Materials.clear();
 	m_GPU.reset();
+}
+
+void axm::Renderer::Render(const Scene &scene) {
+	(void)scene;
+
+
 }
 
 axm::GPU& axm::Renderer::GetGPU()

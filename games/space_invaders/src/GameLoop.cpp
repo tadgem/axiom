@@ -77,6 +77,7 @@ void SpaceInvaders::Game::Run()
 
 				        for (auto& drawable : m_Drawables)
 				        {
+
 					        vkCmdBindDescriptorSets(cmd,
 							                        VK_PIPELINE_BIND_POINT_GRAPHICS,
 							                        m_Pipeline.m_PipelineLayout,

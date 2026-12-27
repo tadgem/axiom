@@ -5,7 +5,7 @@
 #include "Core/Engine.hpp"
 #include "Core/Profile.hpp"
 #include "ECS/Defaults.hpp"
-#include "ECS/MeshECS.hpp"
+#include "ECS/RendererECS.hpp"
 #include "ECS/TransformECS.hpp"
 void axm::AddDefaultAssetHandlers(AxiomEngine& e)
 {
@@ -15,6 +15,6 @@ void axm::AddDefaultAssetHandlers(AxiomEngine& e)
 }
 void axm::AddDefaultECSSystems(AxiomEngine& e)
 {
-	e.m_ECS.AddSystem<MeshSystem>();
+	e.m_ECS.AddSystem<RendererSystem>();
 	e.m_ECS.AddSystem<TransformSystem>();
 }

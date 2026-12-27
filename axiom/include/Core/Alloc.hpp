@@ -112,7 +112,7 @@ struct STLMimallocAllocator
 
 	// A converting copy constructor:
 	template <class U>
-	STLMimallocAllocator(const STLMimallocAllocator<U>& o)
+	STLMimallocAllocator(const STLMimallocAllocator<U>&)
 	{}
 	template <class U>
 	bool operator==(const STLMimallocAllocator<U>&) const

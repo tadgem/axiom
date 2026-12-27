@@ -37,7 +37,7 @@ bool SpaceInvaders::Game::InitializeScene()
 		for (size_t x = 0; x < 16; ++x)
 		{
 			aml::Vec3  origin                       = aml::Vec3(-55.5f, height, 0.0f);
-			aml::Vec3  spawnPosition                = origin + aml::Vec3(7.25f * x, 0.0f, 0.0f);
+			aml::Vec3  spawnPosition                = origin + aml::Vec3(7.25f * static_cast<float>(x), 0.0f, 0.0f);
 			GameObject enemy                        = CreateModelObject(asset);
 			enemy.m_Drawable.m_Transform.m_Position = spawnPosition;
 			enemy.m_Drawable.m_Transform.m_Euler    = aml::Vec3(20.0f, 0.0f, 0.0f);

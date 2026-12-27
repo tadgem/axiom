@@ -53,7 +53,7 @@ public:
 	AxiomEngine(const AxiomEngine&)                   = delete;
 	AxiomEngine& operator=(const AxiomEngine&)        = delete;
 	AxiomEngine(AxiomEngine&&) noexcept               = default;
-	AxiomEngine&    operator=(AxiomEngine&&) noexcept = default;
+	AxiomEngine&    operator=(AxiomEngine&&) noexcept = delete;
 
 	void            Quit();
 	NO_DISCARD bool PreFrame();

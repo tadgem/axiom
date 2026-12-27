@@ -49,6 +49,10 @@ int main()
 	auto on_loaded = [&](Asset* asset)
 	{
 		const auto* model = dynamic_cast<ModelAsset*>(asset);
+		if (model == nullptr)
+		{
+			return;
+		}
 		for (const auto& entry : model->m_Data.m_Meshes)
 		{
 			Drawable drawable;

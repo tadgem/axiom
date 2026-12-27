@@ -285,7 +285,7 @@ void AssetManager::HandleAsyncTasks(u16& remainingTasks)
 				              error.m_Message);
 			}
 
-			p_InFlightLoads.erase(p_InFlightLoads.begin() + i);
+			p_InFlightLoads.erase(p_InFlightLoads.begin() + static_cast<std::ptrdiff_t>(i));
 			OnTaskPerformed(remainingTasks);
 		}
 	}

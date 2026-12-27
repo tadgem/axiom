@@ -40,7 +40,7 @@ axm::AssetLoadResult axm::ModelAssetFactory::LoadAsset(const Filesystem::path& p
 	const auto dir         = String(path.parent_path().generic_string()) + "/";
 	auto       nextAssets  = ProcessSceneMaterials(dir, transient->m_TransientData.m_Scene, modelAsset);
 
-	transient->m_NumSteps  = transient->m_TransientData.m_Scene->mNumMeshes;
+	transient->m_NumSteps  = static_cast<u16>(transient->m_TransientData.m_Scene->mNumMeshes);
 	result.m_Next          = dynamic_cast<AssetTransient*>(transient);
 	result.m_NewAssetTasks = std::move(nextAssets);
 	return result;

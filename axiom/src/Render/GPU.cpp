@@ -1,8 +1,8 @@
 #include "Render/GPU.hpp"
 
+#include "Core/Profile.hpp"
 #include "vku/Init.h"
 #include "volk.h"
-#include "Core/Profile.hpp"
 
 void axm::Samplers::Free(vku::VkState& vk)
 {
@@ -30,7 +30,6 @@ axm::GPU::GPU(vku::Unique<vku::VkState>&& vk)
 
 axm::GPU::~GPU()
 {
-
 	// Release GPU-owned wrapper resources before tearing down the device.
 	m_Im3d.Reset();
 	m_Samplers.Free(m_VK);

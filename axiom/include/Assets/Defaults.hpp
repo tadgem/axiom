@@ -2,7 +2,7 @@
 
 namespace axm
 {
-struct AxiomEngine;
+class AxiomEngine;
 
 void AddDefaultAssetHandlers(AxiomEngine& am);
 }  // namespace axm

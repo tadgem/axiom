@@ -15,6 +15,13 @@ private:
 
 	Scene& m_ParentScene;
 
+	template <typename ComponentType, typename... Args>
+	ComponentType& AddComponent(Args&&... args)
+	{
+		m_Entity.set<ComponentType>(std::forward<Args>(args)...);
+		return m_Entity.get<ComponentType>();
+	}
+
 	friend class Scene;
 };
 

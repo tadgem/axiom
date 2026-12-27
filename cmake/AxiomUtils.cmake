@@ -1,9 +1,38 @@
+
+function(axiom_mark_interface_includes_system target)
+    if (NOT TARGET ${target})
+        return()
+    endif ()
+    get_target_property(_axiom_includes ${target} INTERFACE_INCLUDE_DIRECTORIES)
+    if (_axiom_includes)
+        set_property(TARGET ${target} APPEND PROPERTY INTERFACE_SYSTEM_INCLUDE_DIRECTORIES ${_axiom_includes})
+    endif ()
+endfunction()
+
 function(set_warnings_as_errors name)
     set_property(TARGET ${name} PROPERTY COMPILE_WARNING_AS_ERROR ON)
     if (MSVC)
         target_compile_options(${name} PRIVATE /W4 /WX)
     else ()
-        target_compile_options(${name} PRIVATE -Wall -Wextra -Wpedantic -Wno-missing-field-initializers -Werror)
+        target_compile_options(${name} PRIVATE
+                -Wall
+                -Wextra
+                -Wpedantic
+                -Wno-missing-field-initializers
+                -Werror
+                -Wshadow
+                -Wnon-virtual-dtor
+                -Woverloaded-virtual
+                -Wcast-align
+                -Wnull-dereference
+                -Wdouble-promotion
+                -Wimplicit-fallthrough
+                -Wformat=2
+                -Wconversion
+                -Wsign-conversion)
+        if (CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            target_compile_options(${name} PRIVATE -Werror=unused-result)
+        endif ()
     endif ()
 endfunction()
 

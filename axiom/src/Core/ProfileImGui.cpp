@@ -46,18 +46,18 @@ struct CompareItemsFromMap
 					delta = a.m_MaxDuration - b.m_MaxDuration;
 					break;
 				case 5:  // Invocations
-					delta = a.m_Invocations - b.m_Invocations;
+					delta = static_cast<f64>(a.m_Invocations) - static_cast<f64>(b.m_Invocations);
 					break;
 			}
 			if (delta != 0)
 			{
 				if (spec->SortDirection == ImGuiSortDirection_Ascending)
 				{
-					return delta < 0.0f;
+					return delta < 0.0;
 				}
 				else
 				{
-					return delta > 0.0f;
+					return delta > 0.0;
 				}
 			}
 		}
@@ -172,9 +172,12 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 
 	f32 deltaTime       = CAST(e.m_DeltaTime, f32);
 	f32 frameTime       = CAST(e.m_FrameTime, f32);
-	f32 framesPerSecond = CAST(1000.0f / e.m_FrameTime, f32);
+	f32 framesPerSecond = CAST(1000.0 / e.m_FrameTime, f32);
 
-	ImGui::Text("Delta Time : %.2f s, Frame Time : %.2f ms, FPS : %.2f", deltaTime, frameTime, framesPerSecond);
+	ImGui::Text("Delta Time : %.2f s, Frame Time : %.2f ms, FPS : %.2f",
+	            static_cast<f64>(deltaTime),
+	            static_cast<f64>(frameTime),
+	            static_cast<f64>(framesPerSecond));
 
 	ImGuiFrameTimeStats(frameTime);
 
@@ -216,7 +219,7 @@ void axm::profiler::ProfilerImGuiWindow(const AxiomEngine& e)
 			ImGui::TableNextColumn();
 			ImGui::Text("%lld", static_cast<long long>(stats.m_Invocations));
 			ImGui::TableNextRow();
-			stats.m_ThisFrameDuration = 0.0f;
+			stats.m_ThisFrameDuration = 0.0;
 			stats.m_Invocations       = 0;
 		}
 		ImGui::EndTable();

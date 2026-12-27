@@ -21,8 +21,7 @@ struct AssetLoadInfo
 	OnLoadedFn m_OnLoadedCallback = nullptr;
 
 	bool       operator==(const AssetLoadInfo& o) const { return m_Path == o.m_Path && m_AssetType == o.m_AssetType; }
-	AssetLoadInfo&         operator=(const AssetLoadInfo& o) = default;
-	bool                   operator<(const AssetLoadInfo& o) const { return m_Path < o.m_Path; }
+	bool       operator<(const AssetLoadInfo& o) const { return m_Path < o.m_Path; }
 
 	NO_DISCARD AssetHandle ToHandle() const;
 };

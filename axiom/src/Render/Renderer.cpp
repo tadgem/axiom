@@ -19,7 +19,7 @@ vku::VkPipelineData& axm::Renderer::CreateRasterPipeline(Shader&                
 	                                                                  rasterState,
 	                                                                  VkExtent2D{1920, 1080},
 	                                                                  attachmentFormats.data(),
-	                                                                  attachmentFormats.size()));
+	                                                                  static_cast<u32>(attachmentFormats.size())));
 	return p_Pipelines.back();
 }
 

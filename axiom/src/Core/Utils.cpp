@@ -15,11 +15,16 @@ axm::DynArray<u8> axm::Utils::LoadBinaryFromPath(const Filesystem::path& path)
 		return {};
 	}
 
-	auto fileSize = file.tellg();
+	const auto fileSize = file.tellg();
+	if (fileSize < 0)
+	{
+		return {};
+	}
+
 	file.seekg(std::ios::beg);
 
 	DynArray<u8> vec = {};
-	vec.resize(fileSize);
+	vec.resize(CAST(fileSize, size_t));
 	file.read(reinterpret_cast<char*>(std::data(vec)), fileSize);
 
 	return vec;

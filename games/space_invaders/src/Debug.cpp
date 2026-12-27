@@ -1,6 +1,6 @@
 #include "Debug.hpp"
 
-void SpaceInvaders::Debug::DebugImGui(Game& game, FlyCamController& flyCamController)
+void SpaceInvaders::Debug::DebugImGui(Game& game, axm::FlyCamController& flyCamController)
 {
 	profiler::ProfilerImGuiWindow(game.m_Engine);
 

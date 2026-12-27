@@ -20,7 +20,9 @@ target_link_libraries(axiom PUBLIC
 )
 
 set(AXIOM_INCLUDES
-        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
+set(AXIOM_THIRD_PARTY_INCLUDES
         ${IMGUIZMO_INCLUDE_DIRS}
         ${SDL_INCLUDES}
         ${ASSIMP_INCLUDES}
@@ -32,6 +34,10 @@ set(AXIOM_INCLUDES
 
 target_include_directories(axiom PUBLIC
         ${AXIOM_INCLUDES}
+)
+
+target_include_directories(axiom SYSTEM PUBLIC
+        ${AXIOM_THIRD_PARTY_INCLUDES}
 )
 
 # Enable multithreading support for vfspp

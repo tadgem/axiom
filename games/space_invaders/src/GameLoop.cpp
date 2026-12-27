@@ -91,7 +91,12 @@ void SpaceInvaders::Game::Run()
 				        m_Engine.GPU().NanoVG().EndFrame();
 				        m_Engine.GPU().Im3d().EndFrame();
 				        aml::Mat44 viewProj = m_Cam.GetViewProjectionMatrix();
-				        m_Engine.GPU().Im3d().Draw(cmd, frame, &viewProj(0, 0), width, height, true);
+				        m_Engine.GPU().Im3d().Draw(cmd,
+						                           frame,
+						                           &viewProj(0, 0),
+						                           m_Engine.GetWindow().m_Width,
+						                           m_Engine.GetWindow().m_Height,
+						                           true);
 				        vkCmdEndRenderPass(cmd);
 			        });
 		}

@@ -250,7 +250,7 @@ void axm::AxiomEngine::PostFrame()
 
 	m_FrameTime = m_FrameTimer.ElapsedMillisecondsF();
 	m_DeltaTime =
-	        m_FrameTime / 1000.0f;  // Don't call m_FrameTimer again to make sure we use the exact same timing value
+	        m_FrameTime / 1000.0;  // Don't call m_FrameTimer again to make sure we use the exact same timing value
 
 	AXM_FLUSH_LOG();
 }

@@ -76,7 +76,7 @@ f32 axm::Input::GetGamepadAxis(u8 index, const GamepadAxis& axis) const
 {
 	PROFILE_SCOPE()
 	AXM_ASSERT(index < kNumGamepads, "Gamepad index out of range");
-	return p_GamepadsState[index].m_AxisState.m_AxisValues[CAST(axis, i32)];
+	return p_GamepadsState[index].m_AxisState.m_AxisValues[CAST(axis, size_t)];
 }
 
 void axm::Input::ClearInputs()
@@ -84,7 +84,7 @@ void axm::Input::ClearInputs()
 	PROFILE_SCOPE()
 	p_JustPressedKeyboardButtons.clear();
 
-	for (auto i = 0; i < kNumGamepads; i++)
+	for (u32 i = 0; i < static_cast<u32>(kNumGamepads); i++)
 	{
 		p_GamepadsState[i].m_JustPressedButtons.clear();
 	}

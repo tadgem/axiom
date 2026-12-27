@@ -44,13 +44,19 @@ vku::VkPipelineData axm::pipeline::CreateRasterDynamicPipeline(vku::VkState&    
 
 	if (attachmentState)
 	{
-		return vku::pipelines::CreateDynamicRasterPipeline(
-		        vk, shader.m_Program, vertDesc, raster, extent, formats.data(), formats.size(), *attachmentState);
+		return vku::pipelines::CreateDynamicRasterPipeline(vk,
+		                                                   shader.m_Program,
+		                                                   vertDesc,
+		                                                   raster,
+		                                                   extent,
+		                                                   formats.data(),
+		                                                   static_cast<u32>(formats.size()),
+		                                                   *attachmentState);
 	}
 	else
 	{
 		return vku::pipelines::CreateDynamicRasterPipeline(
-		        vk, shader.m_Program, vertDesc, raster, extent, formats.data(), formats.size());
+		        vk, shader.m_Program, vertDesc, raster, extent, formats.data(), static_cast<u32>(formats.size()));
 	}
 }
 

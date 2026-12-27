@@ -3,6 +3,7 @@ project(axiom)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build static libraries" FORCE)
 
@@ -55,6 +56,7 @@ set(VKU_RT_SHADER_COMPILATION ON CACHE BOOL "" FORCE)
 set(VKU_BUILD_EXAMPLES ON CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_MINIZIP ON CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(ASSIMP_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE)
 add_subdirectory(external/submodules/vku)
 
 # ImGuiZmo (the rest of the ImGui stack comes from vku).
@@ -74,11 +76,32 @@ add_subdirectory(external/submodules/jolt/Build)
 
 # VFSPP
 add_subdirectory(external/submodules/vfspp)
+# vfspp propagates warning suppressions intended for its bundled miniz-cpp copy.
+# Its headers are treated as system headers below, so do not leak those flags
+# into Axiom targets.
+set_property(TARGET vfspp PROPERTY INTERFACE_COMPILE_OPTIONS "")
 
 # Third Party Dirs
 set(SUBMODULE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/submodules)
 set(THIRD_PARTY_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party)
 set(SINGLE_HEADER_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party/single_headers)
+
+# Treat third-party dependency headers as system headers so warnings from
+# vendored code do not enter the Axiom warning baseline.
+foreach(_axiom_third_party_target IN ITEMS
+        Jolt
+        vfspp
+        flecs_static
+        mimalloc-static
+        assimp
+        SDL3-static
+        volk
+        Vulkan-Headers
+        glm
+        shaderc
+        shaderc_util)
+    axiom_mark_interface_includes_system(${_axiom_third_party_target})
+endforeach()
 
 # AXIOM
 set(AXIOM_RESOURCES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/resources)

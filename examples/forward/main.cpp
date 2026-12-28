@@ -27,7 +27,7 @@ int main()
 	AxiomEngine init      = AxiomEngine::Init();
 	AXM_ASSERT(init.m_OK, "Failed to start AXIOM");
 
-	vku::VkState& vk                 = init.GPU().VK();
+	vku::VkState& vk                 = init.GetGPU().VK();
 
 	g_Transform.m_Scale              = aml::Vec3(0.2f, 0.2f, 0.2f);
 	g_MVP                            = GetMVP(g_Transform, g_Cam);
@@ -37,10 +37,15 @@ int main()
 	Shader                  cube(vk, "resources/shaders/cube.vert", "resources/shaders/cube.frag");
 
 	vku::RasterizationState rasterState = vku::defaults::DefaultRasterState;
-	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(
-	        vk, cube, vertDesc, rasterState, vk.m_SwapchainImageRenderPass, vk.m_SwapChainImageExtent, 1);
+	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(vk,
+	                                                                     cube,
+	                                                                     vertDesc,
+	                                                                     rasterState,
+	                                                                     vk.m_SwapchainImageRenderPass,
+	                                                                     vk.m_SwapChainImageExtent,
+	                                                                     1);
 
-	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
+	const f64               msInitTime  = initTimer.ElapsedMillisecondsF();
 	AXM_LOG_INFO("Init took {} ms", msInitTime);
 	AXM_LOG_INFO("Starting Axiom Main Loop");
 
@@ -68,8 +73,8 @@ int main()
 		}
 	};
 
-	init.Assets().LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model, on_loaded);
-	init.Assets().LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
+	init.GetAssetManager().LoadAsset("/models/sponza/Sponza.gltf", AssetType::Model, on_loaded);
+	init.GetAssetManager().LoadAsset("/models/dancing/source/silly_dancing.fbx", AssetType::Model);
 
 	FlyCamController controller(init.GetInput(), init.GetWindow());
 
@@ -86,7 +91,7 @@ int main()
 			{
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
-					if (const auto asset = init.Assets().GetAsset(drawable.m_TextureAsset))
+					if (const auto asset = init.GetAssetManager().GetAsset(drawable.m_TextureAsset))
 					{
 						drawable.m_Texture = &dynamic_cast<TextureAsset*>(asset)->m_Data;
 					}
@@ -120,7 +125,7 @@ int main()
 					        meshes::DrawMesh(viewport, *drawable.m_Mesh, cmd);
 				        }
 
-				        init.GPU().NanoVG().EndFrame();
+				        init.GetGPU().NanoVG().EndFrame();
 
 				        vkCmdEndRenderPass(cmd);
 			        });

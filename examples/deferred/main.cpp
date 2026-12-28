@@ -26,7 +26,7 @@ int main()
 	AxiomEngine init      = AxiomEngine::Init();
 	AXM_ASSERT(init.m_OK, "Failed to start AXIOM");
 
-	vku::VkState& vk                = init.GPU().VK();
+	vku::VkState& vk                = init.GetGPU().VK();
 
 	g_Transform.m_Scale             = aml::Vec3(0.2f, 0.2f, 0.2f);
 	g_MVP                           = GetMVP(g_Transform, g_Cam);
@@ -75,39 +75,45 @@ int main()
 	fb.Build(vk);
 
 	vku::RasterizationState rasterState = vku::defaults::DefaultRasterState;
-	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(
-	        vk, gbufferShader, vertDesc, rasterState, fb.m_RenderPassInfo.m_RenderPass, fb.m_Resolution, 3);
+	vku::VkPipelineData     pipeline    = pipeline::CreateRasterPipeline(vk,
+	                                                                     gbufferShader,
+	                                                                     vertDesc,
+	                                                                     rasterState,
+	                                                                     fb.m_RenderPassInfo.m_RenderPass,
+	                                                                     fb.m_Resolution,
+	                                                                     3);
 
-	const f64 msInitTime = initTimer.ElapsedMillisecondsF();
+	const f64               msInitTime  = initTimer.ElapsedMillisecondsF();
 	AXM_LOG_INFO("Init took {} ms", msInitTime);
 	AXM_LOG_INFO("Starting Axiom Main Loop");
 
 	auto drawables = DynArray<Drawable>{};
 
-	init.Assets().LoadAsset("/models/sponza/Sponza.gltf",
-	                        AssetType::Model,
-	                        [&](Asset* asset)
-	                        {
-		                        const auto* model = dynamic_cast<ModelAsset*>(asset);
-		                        if (model == nullptr)
-		                        {
-			                        return;
-		                        }
-		                        for (const auto& entry : model->m_Data.m_Meshes)
-		                        {
-			                        Drawable drawable;
-			                        drawable.m_Mesh = &entry.m_Mesh;
-			                        if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
-			                        {
-				                        drawable.m_TextureAsset = model->m_Data.m_Materials[entry.m_MaterialIndex]
-										                                  .m_TextureMaps[TextureMapType::Albedo]
-										                                  .m_Handle;
-			                        }
-			                        drawable.m_Material = vku::Material::Create(vk, gbufferShader.m_Program);
-			                        drawable.m_Material.CreateBuffer(vk, 0, 0);
-			                        drawables.push_back(std::move(drawable));
-		                        }
-	                        });
+	init.GetAssetManager().LoadAsset("/models/sponza/Sponza.gltf",
+	                                 AssetType::Model,
+	                                 [&](Asset* asset)
+	                                 {
+		                                 const auto* model = dynamic_cast<ModelAsset*>(asset);
+		                                 if (model == nullptr)
+		                                 {
+			                                 return;
+		                                 }
+		                                 for (const auto& entry : model->m_Data.m_Meshes)
+		                                 {
+			                                 Drawable drawable;
+			                                 drawable.m_Mesh = &entry.m_Mesh;
+			                                 if (entry.m_MaterialIndex < model->m_Data.m_Materials.size())
+			                                 {
+				                                 drawable.m_TextureAsset =
+				                                         model->m_Data.m_Materials[entry.m_MaterialIndex]
+				                                                 .m_TextureMaps[TextureMapType::Albedo]
+				                                                 .m_Handle;
+			                                 }
+			                                 drawable.m_Material = vku::Material::Create(vk, gbufferShader.m_Program);
+			                                 drawable.m_Material.CreateBuffer(vk, 0, 0);
+			                                 drawables.push_back(std::move(drawable));
+		                                 }
+	                                 });
 
 	FlyCamController controller(init.GetInput(), init.GetWindow());
 
@@ -124,7 +130,7 @@ int main()
 			{
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
-					if (const auto asset = init.Assets().GetAsset(drawable.m_TextureAsset))
+					if (const auto asset = init.GetAssetManager().GetAsset(drawable.m_TextureAsset))
 					{
 						drawable.m_Texture = &dynamic_cast<TextureAsset*>(asset)->m_Data;
 					}
@@ -142,8 +148,9 @@ int main()
 			        [&](VkCommandBuffer& cmd, uint32_t frame)
 			        {
 				        // G-Buffer pass (multiple render targets).
-				        vkCmdBeginRenderPass(
-				                cmd, &fb.m_RenderPassInfo.m_RenderPassInfos[frame], VK_SUBPASS_CONTENTS_INLINE);
+				        vkCmdBeginRenderPass(cmd,
+						                     &fb.m_RenderPassInfo.m_RenderPassInfos[frame],
+						                     VK_SUBPASS_CONTENTS_INLINE);
 				        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline.m_Pipeline);
 
 				        for (auto& drawable : drawables)
@@ -163,7 +170,7 @@ int main()
 				        // Present pass with the NanoVG background.
 				        vku::render_passes::BeginSwapchainRenderPass(vk, cmd);
 
-				        auto      nvg     = init.GPU().NanoVG().Context();
+				        auto      nvg     = init.GetGPU().NanoVG().Context();
 				        const f32 width   = CAST(init.GetWindow().m_Width, f32);
 				        const f32 height  = CAST(init.GetWindow().m_Height, f32);
 				        NVGpaint  bgPaint = nvgRadialGradient(nvg,
@@ -177,7 +184,7 @@ int main()
 				        nvgRect(nvg, 0, 0, width / 2.0f, height / 2.0f);
 				        nvgFillPaint(nvg, bgPaint);
 				        nvgFill(nvg);
-				        init.GPU().NanoVG().EndFrame();
+				        init.GetGPU().NanoVG().EndFrame();
 
 				        vkCmdEndRenderPass(cmd);
 			        });

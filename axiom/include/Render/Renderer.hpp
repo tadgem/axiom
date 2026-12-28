@@ -20,11 +20,10 @@ public:
 	Unique<GPU> m_GPU;
 	Window&     m_Window;
 
-	Renderer(Window& window, GPU* gpu);
-	NO_DISCARD bool Initialize();
+	Renderer(Window& window, Unique<GPU> gpu);
 	Renderer(const Renderer&)                = delete;
 	Renderer& operator=(const Renderer&)     = delete;
-	Renderer(Renderer&&) noexcept            = delete;
+	Renderer(Renderer&&) noexcept            = default;
 	Renderer& operator=(Renderer&&) noexcept = delete;
 	~Renderer();
 

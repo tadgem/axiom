@@ -14,7 +14,7 @@ void SpaceInvaders::Game::Run()
 	{
 		if (m_Engine.PreFrame())
 		{
-			auto      nvg     = m_Engine.GPU().NanoVG().Context();
+			auto      nvg     = m_Engine.GetGPU().NanoVG().Context();
 			const f32 width   = CAST(m_Engine.GetWindow().m_Width, f32);
 			const f32 height  = CAST(m_Engine.GetWindow().m_Height, f32);
 
@@ -48,14 +48,14 @@ void SpaceInvaders::Game::Run()
 				m_Player->UpdatePlayerMovementInput(CAST(m_Engine.m_DeltaTime, f32), m_Engine.GetInput());
 			}
 
-			vku::VkState& vk = m_Engine.VK();
+			vku::VkState& vk = m_Engine.GetVK();
 			for (auto& drawable : m_Drawables)
 			{
 				const auto& pos = drawable.m_Transform.m_Position;
 				Im3d::DrawSphere(Im3d::Vec3(pos.GetX(), pos.GetY(), pos.GetZ()), 3.0f);
 				if (drawable.m_Texture == nullptr && drawable.m_TextureAsset != AssetHandle::BAD)
 				{
-					if (const auto asset = m_Engine.Assets().GetAsset(drawable.m_TextureAsset))
+					if (const auto asset = m_Engine.GetAssetManager().GetAsset(drawable.m_TextureAsset))
 					{
 						drawable.m_Texture = &dynamic_cast<TextureAsset*>(asset)->m_Data;
 					}
@@ -88,15 +88,15 @@ void SpaceInvaders::Game::Run()
 					        meshes::DrawMesh(viewport, *drawable.m_Mesh, cmd);
 				        }
 
-				        m_Engine.GPU().NanoVG().EndFrame();
-				        m_Engine.GPU().Im3d().EndFrame();
+				        m_Engine.GetGPU().NanoVG().EndFrame();
+				        m_Engine.GetGPU().Im3d().EndFrame();
 				        aml::Mat44 viewProj = m_Cam.GetViewProjectionMatrix();
-				        m_Engine.GPU().Im3d().Draw(cmd,
-						                           frame,
-						                           &viewProj(0, 0),
-						                           m_Engine.GetWindow().m_Width,
-						                           m_Engine.GetWindow().m_Height,
-						                           true);
+				        m_Engine.GetGPU().Im3d().Draw(cmd,
+						                              frame,
+						                              &viewProj(0, 0),
+						                              m_Engine.GetWindow().m_Width,
+						                              m_Engine.GetWindow().m_Height,
+						                              true);
 				        vkCmdEndRenderPass(cmd);
 			        });
 		}

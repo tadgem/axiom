@@ -10,8 +10,8 @@
 void axm::AddDefaultAssetHandlers(AxiomEngine& e)
 {
 	PROFILE_SCOPE()
-	e.Assets().AddAssetFactory<AssetType::Texture, TextureAssetFactory>(e.GPU());
-	e.Assets().AddAssetFactory<AssetType::Model, ModelAssetFactory>(e.VK());
+	e.GetAssetManager().AddAssetFactory<AssetType::Texture, TextureAssetFactory>(e.GetGPU());
+	e.GetAssetManager().AddAssetFactory<AssetType::Model, ModelAssetFactory>(e.GetVK());
 }
 void axm::AddDefaultECSSystems(AxiomEngine& e)
 {

@@ -5,7 +5,7 @@ using namespace axm;
 
 bool SpaceInvaders::Game::InitializeScene()
 {
-	AssetManager& assets             = m_Engine.Assets();
+	AssetManager& assets             = m_Engine.GetAssetManager();
 
 	AssetHandle enemyUfoBronzeHandle = assets.LoadAsset("/models/space_invaders/EnemyUFOBronze.glb", AssetType::Model);
 	AssetHandle enemyUfoSilverHandle = assets.LoadAsset("/models/space_invaders/EnemyUFOSilver.glb", AssetType::Model);

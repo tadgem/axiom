@@ -46,21 +46,9 @@ axm::Viewport axm::Renderer::CreateSwapchainViewport() const
 
 	return Viewport{.m_Dimensions = dim};
 }
-axm::Renderer::Renderer(Window& window, GPU* gpu) : m_GPU(gpu), m_Window(window)
+axm::Renderer::Renderer(Window& window, Unique<GPU> gpu) : m_GPU(std::move(gpu)), m_Window(window)
 {
 	p_Viewports.push_back(CreateSwapchainViewport());
-}
-bool axm::Renderer::Initialize()
-{
-	PROFILE_SCOPE()
-	if (m_GPU)
-	{
-		return true;
-	}
-	vku::Unique<vku::VkState> vk =
-	        vku::init::CreateOwned<vku::VkSDL, MimallocAllocator>("AXIOM", 1920, 1080, false, true);
-	m_GPU = MakeUnique<GPU>(std::move(vk));
-	return m_GPU != nullptr;
 }
 
 axm::Renderer::~Renderer()

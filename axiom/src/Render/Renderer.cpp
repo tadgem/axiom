@@ -37,8 +37,19 @@ axm::Viewport& axm::Renderer::GetViewport(const size_t idx)
 	return p_Viewports[idx];
 }
 
-axm::Renderer::Renderer() = default;
+axm::Viewport axm::Renderer::CreateSwapchainViewport() const
+{
+	i32 w, h;
+	SDL_GetWindowSize(m_Window.m_Window, &w, &h);
 
+	aml::Float2 dim = {CAST(w, f32), CAST(h, f32)};
+
+	return Viewport{.m_Dimensions = dim};
+}
+axm::Renderer::Renderer(Window& window, GPU* gpu) : m_GPU(gpu), m_Window(window)
+{
+	p_Viewports.push_back(CreateSwapchainViewport());
+}
 bool axm::Renderer::Initialize()
 {
 	PROFILE_SCOPE()

@@ -60,10 +60,8 @@ BreakConstructorInitializers: BeforeComma
 PointerAlignment: Left
 
 # Braced initializer lists
-Cpp11BracedListStyle: FunctionCall
+Cpp11BracedListStyle: true
 BracedInitializerIndentWidth: 4
-BreakAfterOpenBracketBracedList: true
-BreakBeforeCloseBracketBracedList: true
 
 # Spacing
 SpaceAfterCStyleCast: true

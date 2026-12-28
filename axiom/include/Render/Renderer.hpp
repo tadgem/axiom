@@ -1,4 +1,5 @@
 #pragma once
+#include "Core/Window.hpp"
 #include "ECS/ECS.hpp"
 #include "Render/GPU.hpp"
 #include "Render/Shader.hpp"
@@ -13,15 +14,18 @@ private:
 	DynArray<vku::VkPipelineData> p_Pipelines;
 	DynArray<Viewport>            p_Viewports;
 
+	Viewport                      CreateSwapchainViewport() const;
+
 public:
 	Unique<GPU> m_GPU;
+	Window&     m_Window;
 
-	Renderer();
+	Renderer(Window& window, GPU* gpu);
 	NO_DISCARD bool Initialize();
 	Renderer(const Renderer&)                = delete;
 	Renderer& operator=(const Renderer&)     = delete;
-	Renderer(Renderer&&) noexcept            = default;
-	Renderer& operator=(Renderer&&) noexcept = default;
+	Renderer(Renderer&&) noexcept            = delete;
+	Renderer& operator=(Renderer&&) noexcept = delete;
 	~Renderer();
 
 	void                  Shutdown();

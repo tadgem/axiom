@@ -1,8 +1,8 @@
 #pragma once
+#include "ECS/ECS.hpp"
 #include "Render/GPU.hpp"
 #include "Render/Shader.hpp"
-#include "ECS/ECS.hpp"
-
+#include "Viewport.hpp"
 
 namespace axm
 {
@@ -11,6 +11,7 @@ class Renderer
 private:
 	DynArray<vku::Material>       p_Materials;
 	DynArray<vku::VkPipelineData> p_Pipelines;
+	DynArray<Viewport>            p_Viewports;
 
 public:
 	Unique<GPU> m_GPU;
@@ -23,9 +24,8 @@ public:
 	Renderer& operator=(Renderer&&) noexcept = default;
 	~Renderer();
 
-
 	void                  Shutdown();
-	void				  Render(const Scene& scene);
+	void                  Render(const Scene& scene);
 
 	NO_DISCARD GPU&       GetGPU();
 	NO_DISCARD const GPU& GetGPU() const;
@@ -38,5 +38,7 @@ public:
 	                                                    DynArray<VkFormat>      attachmentFormats);
 
 	vku::Material&                 CreateMaterial(Shader& shader);
+
+	Viewport&                      GetViewport(size_t idx = 0);
 };
 }  // namespace axm

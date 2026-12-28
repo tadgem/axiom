@@ -78,7 +78,7 @@ int main()
 		if (init.PreFrame())
 		{
 			auto viewport              = viewports::GetFullscreenViewport(init.GetWindow().m_Window);
-			g_Cam.m_ViewportDimensions = viewport.m_Size;
+			g_Cam.m_ViewportDimensions = viewport.m_Dimensions;
 			controller.Update(g_Cam, CAST(init.m_DeltaTime, f32));
 			g_MVP = GetMVP(g_Transform, g_Cam);
 

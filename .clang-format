@@ -43,6 +43,7 @@ AllowShortLoopsOnASingleLine: false
 
 # Alignment
 AlignConsecutiveAssignments: AcrossEmptyLinesAndComments
+# Align struct/class members and consecutive variable declarations in columns.
 AlignConsecutiveDeclarations: AcrossEmptyLinesAndComments
 AlignOperands: Align
 AlignTrailingComments: true
@@ -50,12 +51,19 @@ AlignAfterOpenBracket: Align
 AlignEscapedNewlines: Right
 
 # Wrapping
+AllowAllArgumentsOnNextLine: false
 BinPackArguments: false
 BinPackParameters: false
 BreakBeforeBinaryOperators: None
 BreakBeforeTernaryOperators: false
 BreakConstructorInitializers: BeforeComma
 PointerAlignment: Left
+
+# Braced initializer lists
+Cpp11BracedListStyle: FunctionCall
+BracedInitializerIndentWidth: 4
+BreakAfterOpenBracketBracedList: true
+BreakBeforeCloseBracketBracedList: true
 
 # Spacing
 SpaceAfterCStyleCast: true

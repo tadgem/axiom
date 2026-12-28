@@ -58,14 +58,15 @@ void axm::meshes::DrawMesh(const Viewport& viewPort, const GPUMesh& mesh, VkComm
 	VkViewport viewport{};
 	viewport.x        = 0.0f;
 	viewport.y        = 0.0f;
-	viewport.width    = viewPort.m_Size.x;
-	viewport.height   = viewPort.m_Size.y;
+	viewport.width    = viewPort.m_Dimensions.x;
+	viewport.height   = viewPort.m_Dimensions.y;
 	viewport.minDepth = 0.0f;
 	viewport.maxDepth = 1.0f;
 
-	VkRect2D scissor{};
-	scissor.offset = {0, 0};
-	scissor.extent = {CAST(viewPort.m_Size.x, u32), CAST(viewPort.m_Size.y, u32)};
+	VkRect2D scissor{
+	    .offset = VkOffset2D{0, 0},
+	    .extent = VkExtent2D{CAST(viewPort.m_Dimensions.x, u32), CAST(viewPort.m_Dimensions.y, u32)}
+	};
 
 	vkCmdSetViewport(cmd, 0, 1, &viewport);
 	vkCmdSetScissor(cmd, 0, 1, &scissor);

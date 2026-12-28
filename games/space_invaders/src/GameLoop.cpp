@@ -31,7 +31,7 @@ void SpaceInvaders::Game::Run()
 			nvgFill(nvg);
 
 			auto viewport              = viewports::GetFullscreenViewport(m_Engine.GetWindow().m_Window);
-			m_Cam.m_ViewportDimensions = viewport.m_Size;
+			m_Cam.m_ViewportDimensions = viewport.m_Dimensions;
 
 			if (m_DebugState & EnableDebugFlyCam)
 			{
@@ -77,7 +77,6 @@ void SpaceInvaders::Game::Run()
 
 				        for (auto& drawable : m_Drawables)
 				        {
-
 					        vkCmdBindDescriptorSets(cmd,
 							                        VK_PIPELINE_BIND_POINT_GRAPHICS,
 							                        m_Pipeline.m_PipelineLayout,

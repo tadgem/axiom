@@ -2,9 +2,9 @@
 
 #include "Core/Profile.hpp"
 #include "Core/VkuAllocator.hpp"
-#include "VkSDL.h"
 #include "ECS/RendererECS.hpp"
 #include "Render/Transform.hpp"
+#include "VkSDL.h"
 #include "vku/Init.h"
 #include "vku/Pipeline.h"
 
@@ -30,6 +30,11 @@ vku::Material& axm::Renderer::CreateMaterial(Shader& shader)
 	PROFILE_SCOPE()
 	p_Materials.push_back(vku::Material::Create(GetGPU().VK(), shader.m_Program));
 	return p_Materials.back();
+}
+axm::Viewport& axm::Renderer::GetViewport(const size_t idx)
+{
+	AXM_ASSERT(idx <= p_Viewports.size(), "Index is greater than the number of active viewports");
+	return p_Viewports[idx];
 }
 
 axm::Renderer::Renderer() = default;
@@ -60,10 +65,9 @@ void axm::Renderer::Shutdown()
 	m_GPU.reset();
 }
 
-void axm::Renderer::Render(const Scene &scene) {
-	(void)scene;
-
-
+void axm::Renderer::Render(const Scene& scene)
+{
+	(void) scene;
 }
 
 axm::GPU& axm::Renderer::GetGPU()

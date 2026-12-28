@@ -2,9 +2,9 @@ name: Axiom CI
 
 on:
   push:
-    branches: ["main"]
+    branches: [ "main" ]
   pull_request:
-    branches: ["main"]
+    branches: [ "main" ]
 
 jobs:
   linux:
@@ -73,36 +73,3 @@ jobs:
 
       - name: Build
         run: cmake --build build --parallel
-
-#      - name: Run tests with software Vulkan
-#        run: |
-#          set -euo pipefail
-#          ICD=$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' | head -n 1)
-#          if [ -z "$ICD" ]; then
-#            echo "lavapipe Vulkan ICD not found"
-#            exit 1
-#          fi
-#          echo "Using Vulkan ICD: $ICD"
-#          xvfb-run -a --server-args="-screen 0 1280x720x24" \
-#            env VK_ICD_FILENAMES="$ICD" VK_DRIVER_FILES="$ICD" \
-#            ctest --test-dir build --output-on-failure
-#
-#      - name: Validation-layer smoke test
-#        run: |
-#          set -euo pipefail
-#          ICD=$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' | head -n 1)
-#          if [ -z "$ICD" ]; then
-#            echo "lavapipe Vulkan ICD not found"
-#            exit 1
-#          fi
-#          if [ ! -f /usr/share/vulkan/explicit_layer.d/VkLayer_khronos_validation.json ]; then
-#            echo "VK_LAYER_KHRONOS_validation is not installed"
-#            exit 1
-#          fi
-#          LOG="$RUNNER_TEMP/validation-smoke.log"
-#          pushd build/tests
-#          xvfb-run -a --server-args="-screen 0 1280x720x24" \
-#            env VK_ICD_FILENAMES="$ICD" VK_DRIVER_FILES="$ICD" \
-#            ./axiom-tests-engine 2>&1 | tee "$LOG"
-#          popd
-#          grep -q "VK_LAYER_KHRONOS_validation" "$LOG"

@@ -12,27 +12,27 @@ enable_testing()
 include(cmake/AxiomUtils.cmake)
 
 find_program(AXIOM_CLANG_FORMAT NAMES clang-format)
-if(AXIOM_CLANG_FORMAT)
+if (AXIOM_CLANG_FORMAT)
     add_custom_target(format
             COMMAND ${CMAKE_COMMAND}
-                    -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
-                    -DAXIOM_FORMAT_IN_PLACE=ON
-                    -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake
+            -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+            -DAXIOM_FORMAT_IN_PLACE=ON
+            -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake
             COMMENT "Formatting Axiom C++ sources with clang-format"
             VERBATIM)
 
     add_custom_target(check-format
             COMMAND ${CMAKE_COMMAND}
-                    -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
-                    -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake
+            -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+            -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake
             COMMENT "Checking Axiom C++ source formatting with clang-format"
             VERBATIM)
 
     add_test(NAME format-check
             COMMAND ${CMAKE_COMMAND}
-                    -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
-                    -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake)
-endif()
+            -DAXIOM_SOURCE_DIR=${CMAKE_SOURCE_DIR}
+            -P ${CMAKE_SOURCE_DIR}/cmake/CheckFormat.cmake)
+endif ()
 
 if (MSVC)
     add_compile_options(/Zc:preprocessor)
@@ -88,7 +88,7 @@ set(SINGLE_HEADER_INCLUDE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/external/third_party/
 
 # Treat third-party dependency headers as system headers so warnings from
 # vendored code do not enter the Axiom warning baseline.
-foreach(_axiom_third_party_target IN ITEMS
+foreach (_axiom_third_party_target IN ITEMS
         Jolt
         vfspp
         flecs_static
@@ -101,7 +101,7 @@ foreach(_axiom_third_party_target IN ITEMS
         shaderc
         shaderc_util)
     axiom_mark_interface_includes_system(${_axiom_third_party_target})
-endforeach()
+endforeach ()
 
 # AXIOM
 set(AXIOM_RESOURCES_DIR ${CMAKE_CURRENT_SOURCE_DIR}/resources)
@@ -112,6 +112,7 @@ add_subdirectory(axiom)
 
 option(AXIOM_BUILD_TESTS "Build Axiom tests" ${PROJECT_IS_TOP_LEVEL})
 option(AXIOM_BUILD_EXAMPLES "Build Axiom examples" ${PROJECT_IS_TOP_LEVEL})
+option(AXIOM_BUILD_DOODLES "Build Axiom Doodles" ${PROJECT_IS_TOP_LEVEL})
 
 if (AXIOM_BUILD_TESTS)
     add_subdirectory(tests)
@@ -120,6 +121,11 @@ endif ()
 if (AXIOM_BUILD_EXAMPLES)
     add_subdirectory(examples)
 endif ()
+
+if (AXIOM_BUILD_DOODLES)
+    add_subdirectory(meta/doodles)
+endif ()
+
 
 add_subdirectory(games/space_invaders)
 

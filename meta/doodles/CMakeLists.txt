@@ -1,0 +1,1 @@
+add_executable(axiom-jit-doodle jit.cpp)

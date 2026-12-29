@@ -144,7 +144,8 @@ TestResult AssetManager_NonExistantAssetNotEnqueued(AxiomEngine* e)
 	e->GetAssetManager().AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->GetRenderer().m_GPU);
 	e->GetAssetManager().LoadAsset("/test_resources/wrong.jpg", AssetType::Texture);
 
-	AXM_TEST_ASSERT(!e->GetAssetManager().AnyAssetsLoading(), "Texture load should not have been enqueued, file does not exist");
+	AXM_TEST_ASSERT(!e->GetAssetManager().AnyAssetsLoading(),
+	                "Texture load should not have been enqueued, file does not exist");
 
 	return TestResult::Pass();
 }
@@ -168,7 +169,7 @@ TestResult AssetManager_FailedFactoryDoesNotLoadAsset(AxiomEngine* e)
 
 TestResult AssetManager_ModelAssetLoads(AxiomEngine* e)
 {
-	e->GetAssetManager().AddAssetFactory<AssetType::Model, ModelAssetFactory>(e->VK());
+	e->GetAssetManager().AddAssetFactory<AssetType::Model, ModelAssetFactory>(e->GetVK());
 	e->GetAssetManager().AddAssetFactory<AssetType::Texture, TextureAssetFactory>(*e->GetRenderer().m_GPU);
 
 	const auto handle = e->GetAssetManager().LoadAsset("/test_resources/sponza_low/Sponza.gltf", AssetType::Model);
@@ -187,7 +188,8 @@ TestResult AssetManager_ModelAssetLoads(AxiomEngine* e)
 	{
 		for (auto map : material.m_TextureMaps)
 		{
-			AXM_TEST_ASSERT(e->GetAssetManager().GetAsset(map.m_Handle), "All associated textures should also be loaded");
+			AXM_TEST_ASSERT(e->GetAssetManager().GetAsset(map.m_Handle),
+			                "All associated textures should also be loaded");
 		}
 	}
 
